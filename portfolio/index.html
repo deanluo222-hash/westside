@@ -1,66 +1,202 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>罗健玮 · 数据科学与 AI 应用</title>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>Dean Luo · 罗健玮的作品群岛</title>
 <style>
-*{box-sizing:border-box}body{margin:0;color:white;background:#052938;font:16px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}main{position:relative;isolation:isolate;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;padding:max(26px,env(safe-area-inset-top)) 5vw max(5vh,env(safe-area-inset-bottom));overflow:hidden}#scene,main:before{position:absolute;inset:0;z-index:-2}#scene{background:center center/cover url(sea.webp);overflow:hidden}canvas{width:100%;height:100%}main:before{content:"";z-index:-1;background:linear-gradient(#02263861,transparent 21%,transparent 51%,#05293842 65%,#042533e6 100%);pointer-events:none}
-header,section,nav a,header div,header b,button,header a{display:flex;align-items:center}header,section{justify-content:space-between}header b{gap:12px;font:26px Georgia,serif;letter-spacing:-1px;text-shadow:0 1px 12px #1239}header div{gap:10px}button,a{font:inherit;color:inherit;text-decoration:none;cursor:pointer}button,header a{justify-content:center;height:42px;border-radius:26px;background:#00374469;border:1px solid #ffffff63;backdrop-filter:blur(15px);font-size:14px}button{width:42px}header a{padding:0 19px;gap:10px}button:hover,header a:hover{background:#003744a1}
-section{align-items:end;gap:3vw;pointer-events:none}h1{font:500 clamp(46px,5.4vw,93px)/1.2 "Songti SC",STSong,"Noto Serif CJK SC",serif;letter-spacing:.06em;margin:0 0 12px}p{margin:0;font-size:15px;letter-spacing:.16em}nav{width:clamp(320px,32vw,520px);pointer-events:auto}nav a{height:clamp(47px,7vh,72px);gap:18px;border-top:1px solid #ffffff61;font-size:clamp(17px,1.45vw,24px);text-shadow:0 1px 9px #022a35;transition:padding .3s}i{font:italic 15px Georgia;color:#cbf3ee}nav a span{margin-left:auto;font-size:20px}nav a:hover{padding-left:10px;color:#c5fff1}a:focus-visible,button:focus-visible{outline:3px solid white} 
-@media(max-aspect-ratio: 1/1),(max-width:730px) and (orientation:portrait){main{padding: max(22px,env(safe-area-inset-top)) 6vw max(28px,env(safe-area-inset-bottom))}#scene{height:80%}main:before{background:linear-gradient(#012c4166,transparent 18%,transparent 48%,#0529387a 59%,#052938 80%)}section{display:block}h1{font-size:clamp(32px,5svh,53px);margin-bottom:6px}p{font-size:13px}nav{width:100%;margin-top:3vh}nav a{height:clamp(43px,6.7svh,67px);font-size:17px}header b{font-size:22px}header a{padding:0 14px}}
-@media(max-height:550px) and (orientation:landscape){main{padding:14px 4vw}nav{width:35vw}nav a{height:38px;font-size:15px;gap:8px}h1{font-size:36px}p{font-size:12px}main:before{background:linear-gradient(transparent 45%,#052938cc)}}
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#86dedb;color:#113944;font:15px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}canvas{display:block;touch-action:none;cursor:crosshair}a,button{color:inherit;text-decoration:none;cursor:pointer;font:inherit;border:none}header,footer{position:fixed;left:3.6vw;right:3.6vw;display:flex;justify-content:space-between;align-items:center;pointer-events:none}header{top:max(3.5vh,env(safe-area-inset-top))}header b{font: bold clamp(28px,3.4vw,60px)/1 Georgia,serif;letter-spacing:-.055em}header small{display:block;margin-top:8px;font-size:13px;letter-spacing:.08em;font-weight:500}button,nav a{background:#fff9e9;border-radius:40px;box-shadow:0 3px 0 #173c4933,0 5px 14px #13445418;font-weight:600;pointer-events:auto;padding:11px 18px}nav a{position:fixed;white-space:nowrap;transform:translate(-50%,-50%);padding:9px 16px;transition:background .2s,color .2s;letter-spacing:.01em}nav a:after{content:' ↗';color:#c34b2c}nav a:hover,nav a.near,button:hover,nav a:focus-visible{color:#fff9e9;background:#123d45}nav a.near:after,nav a:hover:after{color:#ffb079}
+footer{bottom:max(3.5vh,env(safe-area-inset-bottom));font-size:14px;font-weight:600}footer div{display:flex;gap:8px}footer button{width:42px;height:42px;font-size:21px;padding:0}#menu{position:fixed;right:3.6vw;top:calc(max(3.5vh,env(safe-area-inset-top)) + 64px);background:#fff9e9;border-radius:18px;padding:10px 24px;box-shadow:0 12px 45px #1239492e}#menu a{display:block;padding:15px 0}#menu a+a{border-top:1px solid #21485b30}#menu a:hover{color:#c34b2c}#note{position:fixed;top:47%;left:50%;transform:translate(-50%,-50%);text-align:center;width:90%}nav{visibility:hidden}.ready nav{visibility:visible}.ready #note{display:none}
+@media(max-width:700px){header,footer{left:5vw;right:5vw}header small{font-size:11px}button{font-size:13px;padding:10px 14px}nav a{font-size:12px;padding:8px 10px}footer{font-size:12px}footer button{width:36px;height:36px}footer div{gap:5px}}@media(max-height:480px){header small,footer span{display:none}footer{justify-content:end}nav a{font-size:12px;padding:6px 10px}}
 </style></head><body>
-<main><div id="scene"><canvas aria-hidden="true"></canvas></div>
-<header><b><svg width="31" height="31" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 14a8 8 0 0 1 16 0M2 17q7-5 14 0t14 0M2 22q7-5 14 0t14 0M7 26q4-2 9 0t9 1"/></svg>Dean Luo</b><div><button title="暂停海浪" aria-label="暂停海浪">Ⅱ</button><a href="resume.html">个人简历 <span>↗</span></a></div></header>
-<section><div><h1>罗健玮</h1><p>数据科学与 AI 应用</p></div><nav aria-label="作品"><a href="query.html"><i>01</i>AI 取数 Agent<span>↗</span></a><a href="analysis.html"><i>02</i>AI 业务分析 Agent<span>↗</span></a><a href="xiaowei.html"><i>03</i>微信小微体验报告<span>↗</span></a></nav></section></main>
+<canvas aria-label="作品群岛，点击海面驾驶小船，点击岛名打开作品"></canvas>
+<div id="note">正在驶入群岛…</div>
+<nav><a href="query.html">AI 取数 Agent</a><a href="analysis.html">AI 业务分析</a><a href="xiaowei.html">微信小微体验</a><a href="resume.html">个人简历</a></nav>
+<header><div><b>Dean Luo</b><small>罗健玮　/　数据科学与 AI 应用</small></div><button id="toggle" aria-expanded="false">☰　目录</button></header>
+<footer><span id="hint"></span><div><button aria-label="缩小" id="minus">−</button><button aria-label="回到全景" title="回到全景" id="reset">⌂</button><button aria-label="放大" id="plus">+</button></div></footer>
+<div id="menu" hidden><a href="resume.html">个人简历 ↗</a><a href="query.html">AI 取数 Agent ↗</a><a href="analysis.html">AI 业务分析 Agent ↗</a><a href="xiaowei.html">微信小微体验报告 ↗</a></div>
 <script>
-const c=document.querySelector('canvas'),ctx=c.getContext('2d'),img=new Image(),b=document.querySelector('button'),still=document.createElement('canvas'),g=still.getContext('2d');
-let W,H,w,h,x,y,t=0,last=0,run=!matchMedia('(prefers-reduced-motion: reduce)').matches,frame,taps=[];
+const $=id=>document.getElementById(id), menu=$('menu');
+function show(open){menu.hidden=!open;$('toggle').setAttribute('aria-expanded',open)}
+$('toggle').onclick=()=>show(menu.hidden);
+function fallback(){if(!document.body.classList.contains('ready')){$('note').textContent='';show(true);document.querySelector('footer').style.display="none"}}
+window.addEventListener('error',fallback);
+</script><script src="three.min.js" onerror="fallback()"></script>
+<script>
+const T=THREE,canvas=document.querySelector('canvas'),renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false}),scene=new T.Scene(),cam=new T.OrthographicCamera(-10,10,7,-7,.1,125);
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+scene.background=new T.Color(0x83dad8);
+const sun=new T.DirectionalLight(0xffebcb,2.35);sun.position.set(-12,21,9);sun.castShadow=true;
+Object.assign(sun.shadow.camera,{left:-15,right:15,top:15,bottom:-15,near:1,far:60});sun.shadow.mapSize.set(1536,1536);sun.shadow.bias=-.00035;sun.shadow.normalBias=.022;
+scene.add(sun,new T.HemisphereLight(0xfffaff,0xb2d8ec,1.86));
+const PI=Math.PI, sin=Math.sin,cos=Math.cos,V=T.Vector3,clamp=T.MathUtils.clamp;
+let seed=472;const rand=()=>((seed=seed*16807%2147483647)/2147483647);
+const cream=0xffefce,red=0xee472c,ink=0x16394a,wood=0xaa603c,honey=0xffb831,pine=0x22805c,leaf=0x72ad47,blue=0x247998;
+const mat=new Map(),geo=new Map();
+function group(p,x=0,y=0,z=0){let o=new T.Group();p.add(o);o.position.set(x,y,z);return o}
+function part(p,key,f,c,x,y,z,w,h,d){
+ if(!geo.has(key))geo.set(key,f());if(!mat.has(c))mat.set(c,new T.MeshStandardMaterial({color:c,roughness:.87,flatShading:true}));
+ const o=new T.Mesh(geo.get(key),mat.get(c));o.scale.set(w,h,d);o.position.set(x,y,z);p.add(o);o.castShadow=o.receiveShadow=true;return o
+}
+const box=(p,c,x,y,z,w,h,d)=>part(p,'b',()=>new T.BoxGeometry(),c,x,y,z,w,h,d);
+const cyl=(p,c,x,y,z,r,h,a=1,n=12)=>part(p,'c'+a+'-'+n,()=>new T.CylinderGeometry(a,1,1,n),c,x,y,z,r,h,r);
+const ball=(p,c,x,y,z,w,h=w,d=w)=>part(p,'s',()=>new T.DodecahedronGeometry(1,0),c,x,y,z,w,h,d);
+const world=group(scene),isles=[],buoys=[],links=[...document.querySelectorAll('nav a')];
+function tree(p,x,z,k){
+ const o=group(p,x,.36,z);o.scale.setScalar(k);cyl(o,wood,0,.38,0,.09,.8);
+ for(let i=0;i<3;i++)cyl(o,[0x16685b,pine,0x47a569][i],0,.79+i*.37,0,.5-i*.08,.89,0,8)
+}
+function isle(i){
+ let p=group(world);isles.push(p);p.rotation.y=[.43,-.53,.38,-.42][i];
+ cyl(p,0xe8b474,0,.02,0,2.32,.46,.9,15);cyl(p,0xffdfa4,0,.23,0,2.12,.16,.96,15);cyl(p,0xaaca5d,0,.315,-.12,1.87,.13,.98,15);
+ for(let j=0;j<13;j++){
+ let a=j*2.4,r=1.89+rand()*.48,k=.14+rand()*.22;
+ if(cos(a)>.8)continue;
+ ball(p,j%3?0x99a79d:0x637e80,r*sin(a),.13,r*cos(a),k,k*.85,k)
+ }
+ for(let [x,z,k] of [[-1.33,-.63,1],[-1.65,.01,.65],[1.28,-.75,.84],[1.57,-.18,.63],[-.84,-1.29,.78]])tree(p,x,z,k*(.78+rand()*.4));
+ for(let j=0;j<16;j++){
+ let a=rand()*6.28;if(cos(a)>.93)continue;
+ let x=1.54*sin(a),z=1.54*cos(a);ball(p,j%2?leaf:0x4e9840,x,.43,z,.24,.26,.22);if(j%3===0)ball(p,honey,x,.65,z,.09)
+ }
+ for(let k=0;k<8;k++)box(p,k%2?0xc98954:0xe1a260,0,.343,1.26+.215*k,.88,.1,.2);
+ for(let j of [-1,1])for(let z of [1.99,2.77]){cyl(p,wood,j*.42,.23,z,.076,.72);cyl(p,cream,j*.42,.57,z,.08,.105)}
+ let m=group(p,0,.38,0);
+ if(i===3){
+ cyl(m,0xa66a4f,0,.11,0,.88,.22);
+ for(let j=0;j<4;j++)cyl(m,j%2?red:cream,0,.5+j*.56,0,.72-j*.073,.565,1-.073/(.72-j*.073));
+ cyl(m,ink,0,2.51,0,.69,.13);cyl(m,0xffcf53,0,2.87,0,.39,.64);
+ for(let j=0;j<8;j++)cyl(m,ink,.41*sin(j*PI/4),2.85,.41*cos(j*PI/4),.034,.69);
+ cyl(m,red,0,3.35,0,.63,.43,.07);ball(m,honey,0,3.6,0,.11);box(m,ink,0,.56,.69,.41,.67,.09);
+ for(let j=0;j<2;j++)box(m,blue,0,1.16+j*.63,.61-j*.086,.18,.24,.08)
+ }else if(i===1){
+ cyl(m,cream,0,.61,0,1,1.22,1,18);cyl(m,blue,0,1.21,0,1.11,.16,1,24);
+ for(let j=0;j<10;j++){let a=j*PI/5;box(m,ink,sin(a),.67,cos(a),.24,.54,.095).rotation.y=a}
+ part(m,'dome',()=>new T.SphereGeometry(1,24,10,0,PI*2,0,PI/2),blue,0,1.3,0,1.05,1.05,1.05);
+ let scope=group(m,0,1.72,0);scope.rotation.z=-1.04;
+ cyl(scope,ink,0,.87,0,.27,1.57);cyl(scope,honey,0,1.62,0,.33,.25);cyl(scope,ink,0,1.76,0,.25,.04)
+ }else{
+ let roof=i===0?0x147e79:0xe45b38;
+ box(m,cream,0,.65,0,2.14,1.3,1.48);box(m,wood,0,.08,0,2.22,.16,1.54);
+ for(let j of [-1,1]){
+ box(m,roof,0,1.59,j*.46,2.49,.16,1.18).rotation.x=j*.62;
+ for(let k=-5;k<=5;k++)box(m,i===0?0x116662:0xd54e2b,k*.224,1.66,j*.5,.042,.044,1.16).rotation.x=j*.62;
+ box(m,ink,j*.68,.73,.75,.55,.58,.07);box(m,cream,j*.68,.73,.8,.035,.58,.04);box(m,wood,j*.68,.4,.8,.66,.08,.2);
+ box(m,wood,j*1.07,.65,0,.08,1.3,1.45);box(m,cream,j*1.114,.74,0,.05,.84,1.2);box(m,blue,j*1.15,.74,0,.04,.68,.99)
+ }
+ box(m,roof,0,1.93,0,2.5,.14,.16);box(m,ink,0,.49,.78,.49,.97,.09);ball(m,honey,.14,.47,.84,.044);
+ box(m,wood,-.72,1.91,-.22,.27,.78,.29);box(m,cream,-.72,2.32,-.22,.36,.12,.38);
+ if(i===2)for(let j=-4;j<5;j++){box(m,j%2?cream:red,j*.235,1.12,1,.235,.08,.58).rotation.x=.3;box(m,j%2?cream:red,j*.235,.96,1.27,.235,.18,.06)}
+ else {for(let j=0;j<3;j++){let x=1.02+j*.25,z=1.09-j*.28;box(m,wood,x,.225,z,.46,.45,.46);box(m,honey,x,.23,z,.11,.47,.47)}}
+ }
+}
+for(let i=0;i<4;i++)isle(i);
+// Batch repeated geometry per island so moving the layout does not rebuild the scene.
+function batch(root){
+ let bins=new Map();
+ for(let child of root.children.slice()){
+ child.updateMatrixWorld(true);
+ child.traverse(o=>{if(!o.isMesh)return;const id=o.geometry.uuid+o.material.uuid;if(!bins.has(id))bins.set(id,[]);bins.get(id).push(o)});
+ }
+ root.clear();for(let list of bins.values()){
+ const mesh=new T.InstancedMesh(list[0].geometry,list[0].material,list.length);
+ list.forEach((o,i)=>mesh.setMatrixAt(i,o.matrixWorld));mesh.castShadow=mesh.receiveShadow=true;root.add(mesh)
+ }
+}
+isles.forEach(batch);
+const uniforms={clock:{value:0},islands:{value:isles.map(()=>new T.Vector2())}};
+const ocean=new T.Mesh(new T.PlaneGeometry(200,200),new T.ShaderMaterial({uniforms,
+vertexShader:`varying vec2 p;
+void main(){p=position.xy; p.y=-p.y; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+fragmentShader:`varying vec2 p;uniform float clock;uniform vec2 islands[4];
+float hash(vec2 v){return fract(sin(dot(v,vec2(41.33,79.87)))*4731.1);}
+float noise(vec2 v){vec2 i=floor(v),f=fract(v);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
+void main(){
+ float t=clock;float dist=99.;
+ for(int i=0;i<4;i++)dist=min(dist,length(p-islands[i]));
+ float n=noise(p*1.1+t*.09);float q=noise(p*vec2(1.2,5.)+vec2(.4*t,-.72*t)+n);
+ float r=dist+.11*sin(p.x*5.+p.y*3.+t*1.3)+.14*q;
+ vec3 col=mix(vec3(.145,.65,.746),vec3(.53,.88,.835),clamp(.48-p.y*.034+noise(p*.29+t*.04)*.34,0.,1.));
+ col+=.036*(n+q-.9);
+ col=mix(col,vec3(.51,.93,.804),.75*(1.-smoothstep(2.55,3.95,r)));
+ col=mix(col,vec3(.17,.62,.63),.74*(1.-smoothstep(2.22,2.56,r)));
+ float ripple=abs(fract((r-.21*t)*1.55)-.5);
+ float foam=(1.-smoothstep(.018,.068,ripple))*(1.-smoothstep(2.5,3.24,r))*(.36+.6*q);
+ col=mix(col,vec3(.97,1.,.91),foam);
+ col+=.28*smoothstep(.825,.92,q);
+ gl_FragColor=vec4(col,1.);
+}`}));
+ocean.rotation.x=-PI/2;scene.add(ocean);
+const shadows=new T.Mesh(new T.PlaneGeometry(60,60),new T.ShadowMaterial({opacity:.21,color:0x204453}));shadows.rotation.x=-PI/2;shadows.position.y=.009;shadows.receiveShadow=true;scene.add(shadows);
+const boat=group(scene),hull=group(boat);
+for(let [color,y1,w1,l] of [[red,.07,.52,1.01],[cream,.23,.56,1.06],[wood,.268,.455,.92]]){
+ const b=cyl(hull,color,0,y1,0,w1,color===red?.32:.08,color===red?1.21:1,10);b.scale.z=l
+}
+box(hull,cream,0,.49,-.15,.71,.51,.91);
+box(hull,ink,0,.57,-.15,.723,.26,.929);
+for(let j of [-1,1])for(let k of [-1,1])box(hull,cream,.343*j,.55,-.15+.45*k,.05,.3,.05);
+box(hull,red,0,.8,-.16,.84,.13,1.05);cyl(hull,ink,0,.99,-.39,.104,.31);cyl(hull,honey,0,1.15,-.39,.11,.09);
+cyl(hull,wood,0,.61,.69,.026,.7);box(hull,red,0,.89,.56,.042,.17,.28);
+for(let j of [-1,1])for(let z of [-.53,.23])cyl(hull,ink,j*.51,.24,z,.115,.09,1,10).rotation.z=PI/2;
+batch(hull);
+const wakes=[];for(let i=0;i<56;i++){const o=ball(scene,0xd1fff3,0,0,0,.08);o.castShadow=false;o.visible=false;wakes.push(o)}
+for(let i=0;i<8;i++){
+ const o=group(scene);cyl(o,red,0,.08,0,.15,.2,1,8);cyl(o,cream,0,.235,0,.1,.19);ball(o,red,0,.35,0,.085);buoys.push(o)
+}
+let gulls=[];for(let i=0;i<5;i++){let o=group(scene);for(let j of [-1,1]){let wing=group(o);box(wing,0xfffcef,j*.18,0,0,.38,.055,.14);box(wing,ink,j*.42,-.05,-.03,.17,.054,.12)}gulls.push(o)}
+const ray=new T.Raycaster(),waterPlane=new T.Plane(new V(0,1,0),0),target=new V(),vel=new V(),keys=new Set(),focus=new V();
+let ratio,wide,high,zoom=1,desired=1,steering=false,travel=false,nearest=-1,angle=2.44,slot=0,trail=0;
+const mark=new T.Mesh(new T.RingGeometry(.27,.32,32),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.88}));mark.rotation.x=-PI/2;scene.add(mark);
 function resize(){
- if(!img.naturalWidth)return;
- let d=Math.min(2,devicePixelRatio,2050/c.clientWidth);
- W=c.width=Math.round(c.clientWidth*d);H=c.height=Math.round(c.clientHeight*d);
- let scale=Math.max(W/img.width,H/img.height)*1.065;
- w=img.width*scale;h=img.height*scale;x=(W-w)/2;y=(H-h)/2;
- still.width=W+64;still.height=H+64;g.drawImage(img,x+32,y+32,w,h);prepareCabin();paint()
+ ratio=innerWidth/innerHeight;renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));renderer.setSize(innerWidth,innerHeight);
+ const portrait=ratio<.92,space=portrait?3.1:clamp(4.5*ratio,4.1,6.9),row=portrait?clamp(4.75,13.4/ratio*.216,7.3):3.69;
+ wide=Math.max(portrait?13.4:2*space+7.2,(portrait?17.7:13.75)*ratio);high=wide/ratio;
+ cam.left=-wide/2;cam.right=wide/2;cam.top=high/2;cam.bottom=-high/2;cam.updateProjectionMatrix();
+ isles.forEach((o,i)=>{let x=(i%2?1:-1)*space,z=(i<2?-1:1)*row+([.32,-.48,.32,.43][i]);o.position.set(x,0,z);uniforms.islands.value[i].set(x,z)});
+ buoys.forEach((o,i)=>{let a=i*PI/4+.04;o.position.set(sin(a)*wide*.48,0,cos(a)*high*.62)});
+ $('hint').textContent=portrait?'点海面开船 · 点岛名阅读':'点击海面或用方向键开船　/　点击岛名阅读';
 }
-const cabin=document.createElement('canvas'),layer=cabin.getContext('2d');
-function prepareCabin(){
- // Keep the complete raft rigid. Feather the surrounding sky and water at the edges.
- cabin.width=Math.ceil(.4*w);cabin.height=Math.ceil(.58*h);
- layer.drawImage(img,-.30*w,-.19*h,w,h);
- layer.globalCompositeOperation='destination-in';
- for(const [dx,dy,l,r] of [[cabin.width,0,.16,.84],[0,cabin.height,.15,.85]]){
-  const mask=layer.createLinearGradient(0,0,dx,dy);
-  for(const [pos,alpha] of [[0,0],[l,1],[r,1],[1,0]])mask.addColorStop(pos,'rgba(0,0,0,'+alpha+')');
-  layer.fillStyle=mask;layer.fillRect(0,0,cabin.width,cabin.height)
- }
+resize();addEventListener('resize',resize);
+function pick(e){
+ ray.setFromCamera({x:2*e.clientX/innerWidth-1,y:1-2*e.clientY/innerHeight},cam);
+ let point=new V();ray.ray.intersectPlane(waterPlane,point);
+ let hit=ray.intersectObjects(isles,true)[0];
+ if(hit){let o=hit.object;while(o.parent!==world)o=o.parent;return isles.indexOf(o)}
+ target.copy(point);return -1
 }
-function paint(){
- const s=Math.sin,a=Math.min(1.6,h/800);
- ctx.drawImage(still,-32,-32);
- if(!run)return;
- const sky=Math.max(0,Math.floor(y+.33*h));
- for(let j=0;j<sky;j+=4){
-  const dx=13*a*s(.21*t)*(1-j/sky)**2;
-  ctx.drawImage(still,32+dx,j+32,W,4,0,j,W,4)
- }
- // Long swells and shorter crossing waves move at different speeds.
- const swell=s(t*1.54),bob=h*(.016*swell+.003*s(2.98*t+.4)),roll=.023*s(1.54*t+.95)+.005*s(2.8*t);
- const horizon=y+.584*h,base=y+.66*h,step=Math.max(1,Math.round(h/780));
- for(let j=Math.max(0,Math.floor(horizon));j<H;j+=step){
-  const z=Math.max(0,(j-horizon)/h),d=Math.min(1,z*6),p=15*Math.log(1+z*8);
-  const dx=a*d*(10*s(p-1.9*t)+5*s(2.8*p+2.4*t)+2*s(8*p-3*t));
-  const dy=a*d*(6*s(p-1.9*t+.5)+2*s(p*2.4+2.3*t)+.8*s(6*p-3*t));
-  ctx.drawImage(still,32+dx,j+32+dy,W,step,0,j,W,step);
- }
- ctx.save();
- ctx.translate(W/2+.004*h*s(1.54*t-.7),base+bob);
- ctx.rotate(roll);
- ctx.drawImage(cabin,-.2*w,-.47*h);
- ctx.restore();
- taps=taps.filter(q=>t-q.t<1.8);
- for(const q of taps){let k=(t-q.t)/1.8;for(let i=0;i<3;i++){let r=(k-.09*i)*h*.19;if(r<=0)continue;ctx.beginPath();ctx.ellipse(q.x,q.y,r,r*.26,0,0,Math.PI*2);ctx.strokeStyle='rgba(223,255,255,'+.65*(1-k)**2+')';ctx.lineWidth=1.6*a;ctx.stroke()}}
+canvas.onpointerdown=e=>{show(false);let i=pick(e);if(i!==-1){links[i].click();return}canvas.setPointerCapture(e.pointerId);steering=travel=true};
+canvas.onpointermove=e=>{if(steering)pick(e);else if(e.pointerType==='mouse'){let prev=target.clone();canvas.style.cursor=pick(e)>=0?'pointer':'crosshair';target.copy(prev)}};
+canvas.onlostpointercapture=canvas.onpointercancel=()=>steering=false;
+function home(){desired=1;boat.position.set(0,0,0);focus.set(0,0,0);travel=false;vel.set(0,0,0);angle=2.44;wakes.forEach(o=>o.visible=false);show(false)}
+$('reset').onclick=home;$('plus').onclick=()=>desired=Math.min(2.2,desired+.35);$('minus').onclick=()=>desired=Math.max(.82,desired-.35);
+canvas.onwheel=e=>{e.preventDefault();desired=clamp(desired-e.deltaY*.001,.82,2.2)};
+addEventListener('keydown',e=>{if(e.ctrlKey||e.altKey||e.metaKey)return;
+ if(e.key==='Escape')home();
+ if(e.key==='Enter'&&nearest>=0&&document.activeElement===document.body)links[nearest].click();
+ if(/^(Arrow(Up|Down|Left|Right)|Key[WASD])$/.test(e.code)){e.preventDefault();keys.add(e.code);travel=false}
+});addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>keys.clear());
+let last=0,t=0;
+function tick(now){
+ const dt=Math.min(.12,(now-last)/1000);last=now;t+=dt;uniforms.clock.value=t;
+ const pos=boat.position,key=(a,b)=>Number(keys.has('Arrow'+a)||keys.has('Key'+b));
+ let dir=new V(key('Right','D')-key('Left','A'),0,key('Down','S')-key('Up','W')).normalize().multiplyScalar(5.3);
+ if(travel){dir.subVectors(target,pos);if(dir.length()<.13&&!steering)travel=false;dir.multiplyScalar(3.1).clampLength(0,5.8)}
+ vel.lerp(dir,1-Math.exp(-6*dt));pos.addScaledVector(vel,dt);
+ pos.x=clamp(pos.x,-wide*.435,wide*.435);pos.z=clamp(pos.z,-high*.598,high*.598);
+ let close=-1;
+ isles.forEach((o,i)=>{
+ const away=pos.clone().sub(o.position),len=away.length();
+ if(len<3.65)close=i;
+ if(len<2.91){away.normalize();pos.addScaledVector(away,2.91-len);vel.addScaledVector(away,-Math.min(0,away.dot(vel)));if(!steering)travel=false}
+ });
+ if(close!==nearest){nearest=close;$('hint').textContent=close>=0?(ratio<.92?'已靠岸 · 点岛名阅读':'按 Enter 阅读 · '+links[close].textContent):(ratio<.92?'点海面开船 · 点岛名阅读':'点击海面或用方向键开船　/　点击岛名阅读');links.forEach((l,i)=>l.classList.toggle('near',i===close))}
+ const speed=vel.length();let turn=speed>.15?Math.atan2(vel.x,vel.z)-angle:0;turn=Math.atan2(sin(turn),cos(turn));angle+=turn*(1-Math.exp(-8*dt));
+ boat.rotation.y=angle;hull.position.y=.074+.058*sin(t*3.1);hull.rotation.x=.056*sin(t*2.6)-speed*.018;hull.rotation.z=.06*sin(2*t)-clamp(turn,-1,1)*.12;
+ mark.visible=travel;mark.position.copy(target);mark.position.y=.045;mark.scale.setScalar(1+.18*sin(7*t));
+ trail+=dt*speed;if(trail>.14){trail=0;for(let j of [-1,1]){let o=wakes[slot++%wakes.length];o.position.set(pos.x-.73*sin(angle)+j*.3*cos(angle),.045,pos.z-.73*cos(angle)-j*.3*sin(angle));o.userData={a:angle,j,life:1};o.visible=true}}
+ wakes.forEach(o=>{if(!o.visible)return;let u=o.userData;u.life-=dt*.98;o.visible=u.life>0;o.position.x+=dt*cos(u.a)*u.j*.7;o.position.z-=dt*sin(u.a)*u.j*.7;o.scale.set(.145*u.life,.023,.102*u.life)});
+ buoys.forEach((o,i)=>{o.visible=isles.every(q=>q.position.distanceTo(o.position)>3.19);o.position.y=.07*sin(t*3+i);o.rotation.z=.19*cos(t*2+i)});
+ gulls.forEach((o,i)=>{let a=t*.17+i*1.27;o.position.set(sin(a)*(wide*.42+i*.12),2.7+.2*sin(a*5),cos(a)*high*.57+2);o.rotation.y=a+1.57;o.children.forEach((w,j)=>w.rotation.z=(j?1:-1)*(.18+.43*sin(t*5+i)))});
+ zoom+=(desired-zoom)*(1-Math.exp(-6*dt));cam.zoom=zoom;cam.updateProjectionMatrix();
+ focus.lerp(pos.clone().multiplyScalar(Math.max(0,1-1/zoom)),1-Math.exp(-6*dt));
+ cam.position.copy(focus).add(new V(0,24,24));cam.lookAt(focus);cam.updateMatrixWorld();
+ isles.forEach((o,i)=>{let v=o.position.clone();v.z+=3.12;v.project(cam);let a=links[i];a.style.left=(50+50*v.x)+'%';a.style.top=(50-50*v.y)+'%';a.style.visibility=Math.abs(v.x)>.9||v.y<-.85||v.y>.79?'hidden':'visible'});
+ renderer.render(scene,cam);document.body.classList.add('ready');requestAnimationFrame(tick)
 }
-function loop(now){if(now-last>=32){t+=Math.min(.2,(now-last)/1000);last=now;paint()}frame=requestAnimationFrame(loop)}
-function sync(){cancelAnimationFrame(frame);b.title=b.ariaLabel=run?'暂停海浪':'播放海浪';b.textContent=run?'Ⅱ':'▶';if(run&&!document.hidden)frame=requestAnimationFrame(loop)}
-b.onclick=()=>{run=!run;last=0;sync()};document.addEventListener('visibilitychange',sync);
-c.onpointerdown=e=>{let r=c.getBoundingClientRect(),px=(e.clientX-r.left)*W/r.width,py=(e.clientY-r.top)*H/r.height;if(run&&py>y+h*(Math.abs(px-W/2)<.13*w ? .67 : .59)){taps.push({x:px,y:py,t});taps=taps.slice(-4)}};
-img.onload=()=>{resize();sync()};img.src='sea.webp';addEventListener('resize',resize);
+tick(0)
 </script></body></html>
