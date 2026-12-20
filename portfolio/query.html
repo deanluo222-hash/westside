@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="AI 取数机器人评测与优化方法论：业务问题、Trace、金标口径、人工审核、Bad Case 归因、历史错例回归与版本对比">
+<title>AI 取数 Agent：从构思与设计到评测与优化</title>
+<style>
+/* Original editorial research layout. Design tokens adapted from the web
+   guidance in KanishkRanjan/apple-design-skill; no external assets required. */
+:root {
+  color-scheme: light dark;
+  --font-sans: -apple-system,BlinkMacSystemFont,"Inter","Segoe UI Variable Text","Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-mono: ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --bg:#fff; --alt:#f5f5f7; --surface:#fff; --nested:#e8e8ed;
+  --ink:#1d1d1f; --muted:#65656a; --line:#d2d2d7;
+  --accent:#0071e3; --link:#0066cc; --on-accent:#fff;
+  --good:#006837; --good-bg:#e4f3e9; --bad:#a0252c; --bad-bg:#fcebec;
+  --nav:rgba(250,250,252,.88); --nav-selected:#e8e8ed;
+  --cover:#1d1d1f; --cover-fg:#f5f5f7; --cover-muted:#c4c4c9;
+  --flow:#1d1d1f; --flow-tile:#2c2c2e; --flow-text:#f5f5f7; --flow-muted:#c4c4c9;
+  --radius-sm:10px; --radius-md:14px; --radius-lg:18px; --radius-xl:28px;
+  --gutter:32px; --section-space:80px;
+  --hero:4rem; --chapter:2.5rem; --subhead:1.75rem;
+}
+@media (prefers-color-scheme:dark) {
+  :root {
+    --bg:#101012; --alt:#1c1c1e; --surface:#242426; --nested:#39393d;
+    --ink:#f5f5f7; --muted:#b0b0b5; --line:#48484a;
+    --link:#65b7ff; --good:#69df9a; --good-bg:#193a2a; --bad:#ff9c9e; --bad-bg:#442426;
+    --nav:rgba(28,28,30,.88); --nav-selected:#39393d;
+    --cover:#000; --flow:#171719; --flow-tile:#2c2c2e;
+  }
+}
+*{box-sizing:border-box}
+html{background:var(--bg);scroll-behavior:smooth;scroll-padding-top:24px;-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--ink);background:var(--bg);font-family:var(--font-sans);font-size:1.0625rem;line-height:1.78;letter-spacing:-.012em;font-weight:400;-webkit-font-smoothing:antialiased;overflow-wrap:break-word}
+a{color:var(--link);text-decoration:none;overflow-wrap:anywhere}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:4px}
+button,input{font:inherit}
+p{margin:0 0 16px}strong,b{font-weight:600}
+h1,h2,h3,h4,h5{font-weight:600;text-wrap:balance}
+::selection{background:#0071e33b}
+.paper-cover{background:var(--cover);color:var(--cover-fg)}
+.cover-inner{max-width:1280px;margin:auto;padding:32px var(--gutter) 64px}
+.paper-type{display:flex;justify-content:space-between;gap:12px;align-items:center;color:var(--cover-muted);font-size:.875rem;line-height:1.5;padding-bottom:18px;border-bottom:1px solid #555559;margin:0 0 64px;font-weight:500}
+.paper-header h1{font-size:var(--hero);line-height:1.15;letter-spacing:-.025em;font-weight:600;max-width:1000px;margin:0 0 24px;color:var(--cover-fg)}
+.english-title{font-size:1.3125rem;line-height:1.5;letter-spacing:-.008em;color:var(--cover-muted);margin:0 0 48px;max-width:740px}
+.author{font-size:1.25rem;font-weight:600;margin:0 0 4px;color:var(--cover-fg)}
+.affiliation{font-size:.875rem;color:var(--cover-muted);margin:0}
+.abstract-wrap{background:var(--alt)}
+.abstract{max-width:1280px;margin:auto;padding:40px var(--gutter) 44px;display:grid;grid-template-columns:180px minmax(0,1fr);gap:0 52px;align-items:start}
+.abstract h2{font-size:1.75rem;line-height:1.25;margin:4px 0 16px;letter-spacing:-.01em}
+.abstract p{max-width:950px;font-size:1.0625rem;line-height:1.8;margin:0 0 16px}
+.abstract .keywords{grid-column:2;font-size:.875rem;color:var(--muted);margin:0}
+.reading-layout{max-width:1280px;margin:auto;padding:48px var(--gutter) 72px;display:grid;grid-template-columns:196px minmax(0,1fr);gap:52px;align-items:start}
+.paper-nav{position:sticky;top:24px;max-height:calc(100vh - 48px);overflow:auto;padding:16px 8px;background:var(--nav);border-radius:var(--radius-lg);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
+.paper-nav h2{font-size:.875rem;color:var(--muted);margin:0 12px 12px;font-weight:600}
+.toc{list-style:none;margin:0;padding:0;font-size:.875rem;line-height:1.45}
+.toc li{margin:2px 0}
+.toc a{display:flex;align-items:center;gap:8px;min-height:44px;border-radius:var(--radius-sm);padding:8px 10px;color:var(--ink);text-decoration:none}
+.toc a span{font-size:.8125rem;font-variant-numeric:tabular-nums;color:var(--muted);flex-shrink:0}
+.toc a:hover{background:var(--alt)}
+.toc a.active{background:var(--nav-selected);color:var(--link);font-weight:600}
+.toc a.active span{color:inherit}
+.paper-content{min-width:0}
+.paper-content section{margin-top:var(--section-space);scroll-margin-top:24px}
+.paper-content section:first-child{margin-top:0}
+.chapter-title{display:flex;gap:14px;align-items:baseline;font-size:var(--chapter);line-height:1.24;letter-spacing:-.02em;margin:0 0 24px;padding:0 0 20px;border-bottom:1px solid var(--line);font-weight:600}
+.chapter-title span{font-size:.875em;font-weight:400;font-variant-numeric:tabular-nums;color:var(--muted);flex-shrink:0}
+h3{font-size:var(--subhead);line-height:1.35;letter-spacing:-.006em;margin:40px 0 16px}
+h4{font-size:1.1875rem;line-height:1.45;margin:0 0 8px}
+h5{font-size:1rem;line-height:1.5;margin:0 0 6px}
+ul,ol{margin:12px 0 20px;padding-left:1.4em}
+li{margin:4px 0}
+.intro{font-size:1.1875rem;line-height:1.65;font-weight:400}
+.mini,.note{font-size:.875rem;color:var(--muted);line-height:1.65}
+.mini{margin:8px 0 16px}
+.quote{font-size:1.3125rem;line-height:1.6;margin:24px 0;padding:4px 0 4px 20px;border-left:3px solid var(--line);font-weight:500}
+.callout{background:var(--alt);border-radius:var(--radius-lg);padding:24px 28px;margin:24px 0}
+.callout h3,.callout h4{margin:0 0 8px}
+.callout p:last-child{margin:0}
+.note{border-left:2px solid var(--line);padding:4px 0 4px 16px;margin:20px 0}
+.grid{display:grid;gap:24px 28px;margin:20px 0 24px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tile{min-width:0;background:none}
+.grid>.tile{padding:16px 0 0;border-top:1px solid var(--line)}
+.tile p{font-size:.9375rem;margin:6px 0 0;line-height:1.7;color:var(--muted)}
+.label,.badge{display:block;font-size:.8125rem;font-weight:600;line-height:1.5;color:var(--muted);margin:0 0 8px}
+.tablebox{margin:24px 0 28px;overflow-x:auto;overscroll-behavior-inline:contain;border-radius:var(--radius-md)}
+.tablebox table{border-collapse:collapse;width:100%;min-width:560px;font-size:.875rem;line-height:1.65;color:var(--ink);table-layout:auto}
+caption{caption-side:top;text-align:left;font-size:.875rem;color:var(--muted);font-weight:600;margin:0 0 12px;padding:0 4px}
+th,td{padding:14px 16px;vertical-align:top;word-break:normal;overflow-wrap:anywhere;text-align:left}
+thead th{background:var(--nested);font-weight:600}
+tbody td{border-bottom:1px solid var(--line);background:var(--alt);font-weight:400}
+tbody tr:last-child td{border-bottom:0}
+td:first-child{font-weight:600}
+table th:first-child{width:23%}
+.project-table th:nth-child(2){width:26%}
+.project-table td{vertical-align:middle;padding:20px 16px}
+.project-table tbody td:nth-child(2){font-size:2rem;line-height:1.25;font-weight:600;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+.project-table tbody td:nth-child(3){color:var(--muted)}
+/* A numbered, high-contrast process figure: opaque content, no glass. */
+.flow{background:var(--flow);color:var(--flow-text);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:28px 0 0;padding:24px;border-radius:var(--radius-xl) var(--radius-xl) 0 0}
+.flow .tile{position:relative;border-radius:var(--radius-sm);min-height:154px;padding:16px 12px;background:var(--flow-tile)}
+.flow .tile:not(:nth-child(4n))::after{content:"→";position:absolute;right:-18px;top:42%;width:20px;text-align:center;color:var(--flow-muted);font-size:1rem}
+.flow .n{font-size:.875rem;font-weight:500;color:var(--flow-muted);display:block;margin:0 0 16px}
+.flow .tile h4{font-size:1.0625rem;line-height:1.4;color:var(--flow-text);margin:0 0 6px}
+.flow .tile p{color:var(--flow-muted);font-size:.8125rem;line-height:1.6}
+.loop{background:var(--flow);color:var(--flow-muted);text-align:center;font-size:.875rem;padding:4px 24px 20px;border-radius:0 0 var(--radius-xl) var(--radius-xl);margin:0}
+.figure-caption{font-size:.875rem;line-height:1.6;color:var(--muted);margin:10px 0 24px;text-align:left}
+.workflow{margin:16px 0 28px}
+.step{border-top:1px solid var(--line);padding:24px 0}
+.step>h4{font-size:1.3125rem;margin:0 0 12px}
+.step>p{margin-bottom:8px}
+.step .grid{margin:12px 0 16px;gap:20px}
+.step .grid>.tile{padding:0;border:0}
+.step .tile p{font-size:.9375rem}
+.deliver{background:var(--alt);padding:12px 16px;border-radius:var(--radius-sm);font-size:.875rem;margin:8px 0 0;color:var(--ink)}
+.stage{display:grid;grid-template-columns:minmax(130px,1fr) 3.6fr;gap:24px;border-top:1px solid var(--line);padding:16px 0;align-items:start}
+.stage:last-child{border-bottom:1px solid var(--line)}
+.phase{font-size:.9375rem;font-weight:600}
+.stage p{margin:0;font-size:.9375rem}
+.formula{background:var(--alt);border-radius:var(--radius-md);padding:20px 24px;font-size:.9375rem;line-height:1.8;margin:20px 0;overflow-x:auto}
+.formula b{display:block}
+.trace-box{background:var(--alt);border-radius:var(--radius-lg);margin:24px 0 8px;padding:24px}
+.trace-box h4{margin:0 0 16px}
+.trace{display:flex;flex-direction:column;gap:4px}
+.trace-item{display:grid;grid-template-columns:112px minmax(0,1fr);gap:16px;padding:12px 16px;border-radius:var(--radius-sm);background:var(--surface);font-size:.875rem;line-height:1.6}
+.trace-item b{font-size:.8125rem;color:var(--muted)}
+.trace-item.error{background:var(--bad-bg);color:var(--bad)}
+.trace-item.error b{color:var(--bad)}
+.trace-item.ok{background:var(--good-bg);color:var(--good)}
+.trace-item.ok b{color:var(--good)}
+.barrow{display:grid;grid-template-columns:minmax(84px,125px) minmax(0,1fr) 48px;gap:12px;font-size:.875rem;align-items:center;margin:14px 0;line-height:1.5}
+.bartrack{height:16px;background:var(--nested);overflow:hidden;border-radius:999px}
+.bar{height:100%;background:#87878c;border-radius:999px}
+.bar.blue{background:#87878c}
+.bar.green{background:#3b775d}
+.barrow b{text-align:right;font-variant-numeric:tabular-nums}
+pre{background:var(--alt);color:var(--ink);border-radius:var(--radius-md);white-space:pre-wrap;word-break:break-word;padding:20px 24px;overflow:auto;font-family:var(--font-mono);font-size:.8125rem;line-height:1.75;margin:20px 0}
+code{font-family:var(--font-mono);font-size:.9em}
+pre code{font-size:inherit}
+.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:24px 0}
+.compare .tile{background:var(--alt);border-radius:var(--radius-lg);padding:20px}
+.compare .tile:first-child h4{color:var(--bad)}
+.compare .tile:last-child h4{color:var(--good)}
+.checklist{list-style:disc;padding-left:1.4em;font-size:.9375rem}
+.checklist li{margin:6px 0}
+.citation{font-size:.75rem;margin-left:2px;line-height:0}
+.references{font-size:.875rem;line-height:1.7;color:var(--muted);padding-left:1.6em}
+.references li{margin-bottom:12px;padding-left:4px}
+.footer{margin-top:48px;border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:.8125rem}
+@media(max-width:1068px){
+  :root{--hero:3rem;--chapter:2rem;--subhead:1.5rem;--gutter:24px;--section-space:64px}
+  .reading-layout{grid-template-columns:168px minmax(0,1fr);gap:24px}
+  .abstract{grid-template-columns:140px minmax(0,1fr);gap:0 24px}
+  .flow{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .flow .tile:nth-child(even)::after{display:none}
+  .flow .tile{min-height:130px}
+  .g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:734px){
+  :root{--hero:2.5rem;--chapter:2rem;--subhead:1.3125rem;--gutter:16px;--section-space:56px}
+  html{scroll-padding-top:74px}
+  .cover-inner{padding:20px var(--gutter) 40px}
+  .paper-type{font-size:.8125rem;margin-bottom:40px;flex-wrap:wrap}
+  .paper-header h1{margin-bottom:20px}
+  .english-title{font-size:1.0625rem;margin-bottom:32px}
+  .abstract{padding:28px var(--gutter);display:block}
+  .abstract h2{font-size:1.5rem;margin:0 0 12px}
+  .abstract p{font-size:1rem;line-height:1.75}
+  .reading-layout{display:block;padding:0 var(--gutter) 48px}
+  .paper-nav{position:sticky;top:0;z-index:10;margin:0 calc(-1 * var(--gutter)) 28px;max-height:none;border-radius:0;padding:6px var(--gutter);box-shadow:0 1px 8px #0000000b}
+  .paper-nav h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .toc{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin;scroll-snap-type:x proximity}
+  .toc li{flex-shrink:0;margin:0}
+  .toc a{scroll-snap-align:start;min-height:44px;padding:8px 12px;white-space:nowrap}
+  .paper-content section{scroll-margin-top:76px}
+  .chapter-title{gap:10px;margin-bottom:20px;padding-bottom:16px}
+  h3{margin-top:32px}
+  .g2,.g3,.g4,.compare{grid-template-columns:1fr;gap:12px}
+  .grid>.tile{padding-top:12px}
+  .callout{padding:20px}
+  .trace-box{padding:16px}
+  .flow{padding:16px;gap:12px;border-radius:var(--radius-lg) var(--radius-lg) 0 0}
+  .flow .tile{min-height:128px;padding:12px}
+  .flow .tile:nth-child(odd)::after{right:-16px;width:18px;display:block}
+  .loop{border-radius:0 0 var(--radius-lg) var(--radius-lg);padding:4px 16px 16px}
+  .stage,.trace-item{grid-template-columns:1fr;gap:4px}
+  .formula,pre{padding:16px}
+  #simulator{padding:16px;border-radius:var(--radius-lg)}
+  #simulator h4{font-size:1.3125rem}
+  .control{grid-template-columns:minmax(0,1fr) 42px;gap:0 12px}
+  .control label{grid-column:1/-1}
+  .matrix{gap:4px}
+  .matrix>div{padding:10px 4px;min-height:64px}
+  .matrix .cell strong{font-size:1.5rem}
+  .result-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .barrow{grid-template-columns:minmax(76px,88px) minmax(0,1fr) 40px;gap:8px}
+}
+@media(max-width:370px){
+  :root{--hero:2rem;--chapter:1.75rem}
+  .flow{grid-template-columns:1fr}
+  .flow .tile{min-height:0}
+  .flow .tile:nth-child(odd)::after,.flow .tile::after{display:none}
+  .matrix{grid-template-columns:minmax(60px,1fr) minmax(0,1.35fr) minmax(0,1.35fr)}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}button:active{transform:none}}
+@media(prefers-reduced-transparency:reduce){.paper-nav{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--alt)}}
+@media(prefers-contrast:more){:root{--muted:var(--ink);--line:var(--muted);--nav:var(--bg);--accent:#0058b9}.paper-nav{border:1px solid var(--line);backdrop-filter:none;-webkit-backdrop-filter:none}button{border:1px solid currentColor}.matrix>div{outline:1px solid currentColor}.flow .tile{outline:1px solid #c4c4c9}}
+@media print{
+ @page{size:A4;margin:18mm 19mm}
+ :root{color-scheme:light;--bg:#fff;--alt:#f5f5f7;--surface:#fff;--ink:#1d1d1f;--muted:#56565a;--line:#d2d2d7;--nested:#e8e8ed;--link:#0066cc;--good:#006837;--good-bg:#e4f3e9;--bad:#a0252c;--bad-bg:#fcebec;--cover:#fff;--cover-fg:#1d1d1f;--cover-muted:#65656a;--flow:#f5f5f7;--flow-tile:#fff;--flow-text:#1d1d1f;--flow-muted:#56565a}
+ body{font-size:10.5pt;line-height:1.65}
+ .cover-inner,.abstract,.reading-layout{max-width:none;padding:0}
+ .paper-type{margin-bottom:20px;border-color:var(--line)}
+ .paper-header h1{font-size:26pt;margin-bottom:12px}
+ .english-title{font-size:13pt;margin-bottom:16px}
+ .abstract-wrap{margin:22px 0;background:#fff}
+ .abstract{display:block;border-block:1px solid var(--line);padding:12px 0}
+ .abstract h2{font-size:14pt}
+ .abstract p{font-size:10pt;line-height:1.65}
+ .reading-layout{display:block}
+ .paper-nav,.control,button{display:none}
+ .paper-content section{margin-top:24px;scroll-margin:0}
+ .chapter-title{font-size:18pt;break-after:avoid;padding-bottom:6px}
+ h3{font-size:14pt;margin:18px 0 8px}h4,.step>h4{font-size:11.5pt}h5{font-size:10.5pt}
+ h3,h4,h5{break-after:avoid}
+ .grid,.flow,.trace-box,.compare,#simulator,.tablebox,.formula{break-inside:avoid}
+ .tablebox table{min-width:0;font-size:9pt}th,td{padding:6px 8px}
+ .project-table td{padding:10px 8px}.project-table tbody td:nth-child(2){font-size:16pt}
+ .flow{grid-template-columns:repeat(4,minmax(0,1fr));padding:12px}.flow .tile{min-height:90px;padding:10px}
+ .flow .tile p,.flow .n{font-size:8pt}.flow .tile h4{font-size:10pt}
+ .g2,.compare{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .mini,.note,.figure-caption,.references{font-size:9pt}
+ pre{font-size:8.5pt}
+ .figure-caption{break-before:avoid}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+.abstract>div{min-width:0}.abstract a{font-size:.9375rem}.abstract>div>p{margin-bottom:16px}#events,#orders{scroll-margin-top:80px}.toc a{scroll-snap-align:start}@media print{.abstract>div>a{display:none}.tablebox{break-inside:auto;overflow:visible}tr{break-inside:avoid}} 
+.cover-inner{padding-top:64px}.paper-header h1{max-width:1100px;font-size:clamp(2rem,4.2vw,3.5rem);line-height:1.28}
+.abstract h4:not(:first-child){margin-top:24px}
+.demo-chat .trace-item{padding:20px;grid-template-columns:112px minmax(0,1fr);font-size:1rem;line-height:1.8}
+.demo-chat .trace-item:nth-child(odd){background:var(--nested)}
+.demo-chat p{margin:10px 0}.demo-chat b{color:var(--ink)}
+.preview{background:var(--alt);padding:16px 20px;border-radius:14px;margin:12px 0 32px}
+.preview summary{color:var(--link);cursor:pointer;font-weight:600;padding:8px 0}
+.preview h4{margin-top:20px}.preview p{font-size:.9375rem}
+.preview td{background:var(--surface)}.preview td:not(:first-child),.preview th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
+.preview table th:first-child{width:auto}
+@media(max-width:734px){.demo-chat .trace-item{grid-template-columns:1fr;gap:6px;padding:14px}.cover-inner{padding-top:40px}.preview{padding:12px}}
+@media print{.paper-header h1{font-size:23pt}.cover-inner{padding-top:0}.demo-chat{break-inside:auto}.trace-item{break-inside:avoid}.demo-chat a{display:none}}
+.practice{list-style:none;display:flex;flex-wrap:wrap;gap:12px 0;background:var(--flow);color:var(--flow-text);border-radius:18px;padding:24px 20px;align-items:center;justify-content:space-evenly;margin:16px 0 8px}.practice li{font-weight:600;font-size:1rem;margin:0}.practice li+li:before{content:"→";margin:0 14px 0 4px;color:var(--flow-muted)}.step>p{line-height:1.85}
+@media(max-width:1068px){.practice{display:block}.practice li+li:before{display:block;content:"↓";margin:2px 0}}@media print{.practice{display:flex}.practice li+li:before{content:"→";display:inline;margin:4px}.practice li{font-size:10pt}}
+</style>
+<meta name="robots" content="noindex,nofollow"><style>html,body{max-width:100%;overflow-wrap:break-word}body{padding-bottom:80px!important}#folio{position:fixed;z-index:9999;bottom:16px;bottom:calc(12px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#081e34ef;border:1px solid #c1e3ff59;border-radius:30px;display:flex;gap:4px;align-items:center;padding:4px 8px;box-shadow:0 6px 28px #08243833;white-space:nowrap;backdrop-filter:blur(14px)}#folio a{font:500 14px/38px -apple-system,BlinkMacSystemFont,sans-serif;text-decoration:none;color:#fff;padding:0 12px}#folio a:hover{color:#95e8ff}#folio a+a{border-left:1px solid #ffffff40} @media print{#folio{display:none}} @media(max-width:650px){pre{overflow:auto;max-width:100%}img,svg{max-width:100%}body{overflow-x:clip}}</style></head>
+<body class="document">
+<header class="paper-header">
+<div class="paper-cover"><div class="cover-inner">
+<h1>AI 取数 Agent：从构思与设计到评测与优化</h1><p class="author">Deanvluo(罗健玮)</p></div></div>
+<div class="abstract-wrap"><div class="abstract"><h2>背景介绍</h2><div>
+<h4>痛点背景：重复取数与报送挤占了业务分析时间</h4>
+<p><strong>日常运营需要频繁获取和同步数据。</strong>数据运营同学要持续跟踪关键指标，把最新结果同步给业务团队，为日常监控和异常排查提供依据。这类需求单次处理量不大，却发生频繁，场景也很零散。</p>
+<h4>流程现状：每次查询都要重复完成从取数到报送的全流程</h4>
+<p>从查找数据表、编写 SQL、等待查询结果，到将数据导入 Excel、调整格式、计算环比，再转交给业务同学，整个流程主要依赖人工完成。</p>
+<h4>核心问题：可标准化的操作占用了需要人工判断的时间</h4>
+<p>当大量时间用于交付数据，留给异常排查和原因验证的时间就会被压缩。团队可以及时知道「指标跌了」，却未必能及时判断「为什么跌」和「是否需要采取行动」。</p>
+<p>为此，我们让 AI 取数 Agent <strong>把自然语言里的业务问题转换成符合业务口径、可以在数仓执行的查询</strong>，并将结果整理成可直接使用的报表。项目的重点是减少重复取数和报送，把时间留给业务判断。</p></div></div>
+</div></header>
+<div class="reading-layout"><nav class="paper-nav" aria-label="目录"><h2>目　录</h2><ol class="toc"><li><a href="#problem"><span>1.</span>项目现状与问题</a></li><li><a href="#method"><span>2.</span>评测流程与研究方法</a></li><li><a href="#quality"><span>3.</span>评测指标与错误分类</a></li><li><a href="#grader"><span>4.</span>取数结果的三项检查</a></li><li><a href="#diagnosis"><span>5.</span>根因分析</a></li><li><a href="#case"><span>6.</span>案例研究</a></li><li><a href="#implementation"><span>7.</span>实施与讨论</a></li></ol></nav><main class="paper-content">
+<section id="problem">
+<h2 class="chapter-title"><span>1.</span> 项目现状与问题</h2><p class="intro">项目落地后，我们从需求规模、自动化覆盖和交付体验三个角度观察使用情况。</p><div tabindex="0" class="tablebox project-table"><table><caption>表 1　自助取数的观察指标</caption><thead><tr><th>统计项</th><th>统计口径</th><th>解释</th></tr></thead><tbody><tr><td>周均取数单量</td><td>每周收到的取数需求数均值</td><td>日常业务需求规模，非评测样本数。</td></tr><tr><td>AI 直接交付占比</td><td>无需人工修正的交付任务占比</td><td>衡量自动化覆盖率</td></tr><tr><td>常规需求交付耗时</td><td>从提问到返回结果</td><td>衡量交付体验，模型速度</td></tr></tbody></table></div>
+<h3 id="orders">1.1 从提出需求到交付月报</h3>
+<p class="mini">出于数据安全考虑，以下为一次完整的模拟取数演示。对话和月报数值均为虚构。</p>
+<div class="trace-box demo-chat"><div class="trace">
+<div class="trace-item"><b>项目同学 A</b><span>@AI Agent，给我 7 月整体收入、活跃人数，以及这两项的同比和环比。再看一下新进、回流、留存用户的占比，还有游戏目前各类人群的人数和占比。</span></div>
+<div class="trace-item"><b>AI Agent</b><div>我会按 2026 年 7 月整月统计。想确认一下，你说的“各类人群”，是指游戏目前使用的 <strong>demo-v1</strong> 七类玩家画像吗？<p><strong>核心四簇</strong>　1 社交核心玩家、2 单人打歌党、3 全勤养成玩家、6 小游戏休闲党。</p><p><strong>边缘三簇</strong>　0 路人访客、4 低频轻度玩家、5 夜猫挂机党。</p>回复 <strong>A</strong>，我就按 7 月末画像统计 7 月活跃账号。回复 <strong>B</strong>，请补充你想用的分类和统计范围。</div></div>
+<div class="trace-item"><b>项目同学 A</b><span>A</span></div>
+<div class="trace-item"><b>AI Agent</b><span>收到。我会分别查询本月、上月和去年同期的收入与活跃，再按生命周期和七类画像分别统计人数，核对两张分布表与月活总数。</span></div>
+<div class="trace-item"><b>AI Agent</b><div>月报已生成。7 月收入 120 万元，环比增长 20%，同比增长 25%。月活 12,000 个账号，环比增长 20%，同比下降 20%。两张分布表均已和月活总数核对。<p><a download="7月经营月报_模拟.html" href="data:text/html;charset=utf-8;base64,PCFkb2N0eXBlIGh0bWw+PGh0bWwgbGFuZz0iemgtQ04iPjxtZXRhIGNoYXJzZXQ9InV0Zi04Ij48bWV0YSBuYW1lPSJ2aWV3cG9ydCIgY29udGVudD0id2lkdGg9ZGV2aWNlLXdpZHRoLGluaXRpYWwtc2NhbGU9MSI+PHRpdGxlPjcg5pyI57uP6JCl5pyI5oql77yI5qih5ouf77yJPC90aXRsZT48c3R5bGU+Ym9keXttYXJnaW46NDBweCBhdXRvO21heC13aWR0aDo3ODBweDtwYWRkaW5nOjAgMTZweDtmb250OjE2cHgvMS43IHN5c3RlbS11aTtjb2xvcjojMWQxZDFmfWg0e2ZvbnQtc2l6ZToyOHB4fXRhYmxle3dpZHRoOjEwMCU7Ym9yZGVyLWNvbGxhcHNlOmNvbGxhcHNlfWNhcHRpb257dGV4dC1hbGlnbjpsZWZ0O2ZvbnQtd2VpZ2h0OmJvbGQ7bWFyZ2luOjE4cHggMCA4cHh9dGQsdGh7cGFkZGluZzo4cHg7dGV4dC1hbGlnbjpsZWZ0O2JvcmRlci1ib3R0b206MXB4IHNvbGlkICNkZGR9dGh7YmFja2dyb3VuZDojZjVmNWY3fS50YWJsZWJveHtvdmVyZmxvdzphdXRvfTwvc3R5bGU+PGg0Pjcg5pyI57uP6JCl5pyI5oqlIMK3IOaooeaLn+aVsOaNrjwvaDQ+PHA+5ryU56S65Y+j5b6E5Li6IDIwMjYg5bm0IDcg5pyI6Ieq54S25pyI77yM5pS25YWl5oyJ5pSv5LuY5YWl6LSm6YeR6aKd57uf6K6h77yM5rS76LeD5oyJ5b2T5pyI55m75b2V6LSm5Y+35Y676YeN44CC55S75YOP6YeH55SoIDcg5pyI5pyr5b+r54Wn77yM57uf6K6h6IyD5Zu05Li6IDcg5pyI5rS76LeD6LSm5Y+344CCPC9wPjxkaXYgY2xhc3M9InRhYmxlYm94IiB0YWJpbmRleD0iMCI+PHRhYmxlPjxjYXB0aW9uPue7j+iQpeamguiniDwvY2FwdGlvbj48dGhlYWQ+PHRyPjx0aD7mjIfmoIc8L3RoPjx0aD43IOaciDwvdGg+PHRoPjYg5pyIPC90aD48dGg+5LiK5bm0IDcg5pyIPC90aD48dGg+546v5q+UPC90aD48dGg+5ZCM5q+UPC90aD48L3RyPjwvdGhlYWQ+PHRib2R5Pjx0cj48dGQ+5pS25YWl77yI5LiH5YWD77yJPC90ZD48dGQ+MTIwPC90ZD48dGQ+MTAwPC90ZD48dGQ+OTY8L3RkPjx0ZD4rMjAlPC90ZD48dGQ+KzI1JTwvdGQ+PC90cj48dHI+PHRkPua0u+i3g+i0puWPtzwvdGQ+PHRkPjEyLDAwMDwvdGQ+PHRkPjEwLDAwMDwvdGQ+PHRkPjE1LDAwMDwvdGQ+PHRkPisyMCU8L3RkPjx0ZD7iiJIyMCU8L3RkPjwvdHI+PC90Ym9keT48L3RhYmxlPjwvZGl2PjxkaXYgY2xhc3M9InRhYmxlYm94IiB0YWJpbmRleD0iMCI+PHRhYmxlPjxjYXB0aW9uPueUn+WRveWRqOacn+WIhuW4gzwvY2FwdGlvbj48dGhlYWQ+PHRyPjx0aD7nsbvlnos8L3RoPjx0aD7otKblj7fmlbA8L3RoPjx0aD7ljaDmnIjmtLvmr5Tkvos8L3RoPjwvdHI+PC90aGVhZD48dGJvZHk+PHRyPjx0ZD7mlrDov5s8L3RkPjx0ZD4xLDgwMDwvdGQ+PHRkPjE1JTwvdGQ+PC90cj48dHI+PHRkPuWbnua1gTwvdGQ+PHRkPjIsNDAwPC90ZD48dGQ+MjAlPC90ZD48L3RyPjx0cj48dGQ+55WZ5a2YPC90ZD48dGQ+Nyw4MDA8L3RkPjx0ZD42NSU8L3RkPjwvdHI+PC90Ym9keT48L3RhYmxlPjwvZGl2PjxwPuaWsOi/m+S4uuW9k+aciOmmluasoeeZu+W9le+8jOWbnua1geS4uuatpOWJjeeZu+W9lei/h+OAgeS4iuaciOacqueZu+W9leS4lOacrOaciOWGjeasoeeZu+W9le+8jOeVmeWtmOS4uuS4iuaciOWSjOacrOaciOWdh+eZu+W9leOAgjwvcD48ZGl2IGNsYXNzPSJ0YWJsZWJveCIgdGFiaW5kZXg9IjAiPjx0YWJsZT48Y2FwdGlvbj7kuIPnsbvnlLvlg4/liIbluIMgwrcgZGVtby12MTwvY2FwdGlvbj48dGhlYWQ+PHRyPjx0aD7nlLvlg4/nsIc8L3RoPjx0aD7liIbnu4Q8L3RoPjx0aD7otKblj7fmlbA8L3RoPjx0aD7ljaDmnIjmtLvmr5Tkvos8L3RoPjwvdHI+PC90aGVhZD48dGJvZHk+PHRyPjx0ZD4wIOi3r+S6uuiuv+WuojwvdGQ+PHRkPui+uee8mDwvdGQ+PHRkPjEsOTIwPC90ZD48dGQ+MTYlPC90ZD48L3RyPjx0cj48dGQ+MSDnpL7kuqTmoLjlv4PnjqnlrrY8L3RkPjx0ZD7moLjlv4M8L3RkPjx0ZD4yLDE2MDwvdGQ+PHRkPjE4JTwvdGQ+PC90cj48dHI+PHRkPjIg5Y2V5Lq65omT5q2M5YWaPC90ZD48dGQ+5qC45b+DPC90ZD48dGQ+MSw2ODA8L3RkPjx0ZD4xNCU8L3RkPjwvdHI+PHRyPjx0ZD4zIOWFqOWLpOWFu+aIkOeOqeWutjwvdGQ+PHRkPuaguOW/gzwvdGQ+PHRkPjEsNDQwPC90ZD48dGQ+MTIlPC90ZD48L3RyPjx0cj48dGQ+NCDkvY7popHovbvluqbnjqnlrrY8L3RkPjx0ZD7ovrnnvJg8L3RkPjx0ZD4xLDU2MDwvdGQ+PHRkPjEzJTwvdGQ+PC90cj48dHI+PHRkPjUg5aSc54yr5oyC5py65YWaPC90ZD48dGQ+6L6557yYPC90ZD48dGQ+MSwzMjA8L3RkPjx0ZD4xMSU8L3RkPjwvdHI+PHRyPjx0ZD42IOWwj+a4uOaIj+S8kemXsuWFmjwvdGQ+PHRkPuaguOW/gzwvdGQ+PHRkPjEsOTIwPC90ZD48dGQ+MTYlPC90ZD48L3RyPjwvdGJvZHk+PC90YWJsZT48L2Rpdj48cD48c3Ryb25nPuaguOWvuee7k+aenDwvc3Ryb25nPuOAgOaguOW/gyA3LDIwMO+8iDYwJe+8ie+8jOi+uee8mCA0LDgwMO+8iDQwJe+8ieOAgueUn+WRveWRqOacn+WSjOeUu+WDj+WQhOiHquWQiOiuoSAxMiwwMDAg5Liq6LSm5Y+377yM5YiG5Yir5Y2g5pyI5rS755qEIDEwMCXjgILlkIzkuIDkuKrotKblj7flnKjkuKTlvKDooajlkITlh7rnjrDkuIDmrKHvvIzkuKTooajkurrmlbDkuI3og73nm7jliqDjgII8L3A+PC9odG1sPg==">下载 7 月经营月报（模拟 HTML）</a></p></div></div></div></div>
+<details open class="preview"><summary>查看交付文档 · 7 月经营月报（模拟）</summary><h4>7 月经营月报 · 模拟数据</h4><p>演示口径为 2026 年 7 月自然月，收入按支付入账金额统计，活跃按当月登录账号去重。画像采用 7 月末快照，统计范围为 7 月活跃账号。</p><div class="tablebox" tabindex="0"><table><caption>经营概览</caption><thead><tr><th>指标</th><th>7 月</th><th>6 月</th><th>上年 7 月</th><th>环比</th><th>同比</th></tr></thead><tbody><tr><td>收入（万元）</td><td>120</td><td>100</td><td>96</td><td>+20%</td><td>+25%</td></tr><tr><td>活跃账号</td><td>12,000</td><td>10,000</td><td>15,000</td><td>+20%</td><td>−20%</td></tr></tbody></table></div><div class="tablebox" tabindex="0"><table><caption>生命周期分布</caption><thead><tr><th>类型</th><th>账号数</th><th>占月活比例</th></tr></thead><tbody><tr><td>新进</td><td>1,800</td><td>15%</td></tr><tr><td>回流</td><td>2,400</td><td>20%</td></tr><tr><td>留存</td><td>7,800</td><td>65%</td></tr></tbody></table></div><p>新进为当月首次登录，回流为此前登录过、上月未登录且本月再次登录，留存为上月和本月均登录。</p><div class="tablebox" tabindex="0"><table><caption>七类画像分布 · demo-v1</caption><thead><tr><th>画像簇</th><th>分组</th><th>账号数</th><th>占月活比例</th></tr></thead><tbody><tr><td>0 路人访客</td><td>边缘</td><td>1,920</td><td>16%</td></tr><tr><td>1 社交核心玩家</td><td>核心</td><td>2,160</td><td>18%</td></tr><tr><td>2 单人打歌党</td><td>核心</td><td>1,680</td><td>14%</td></tr><tr><td>3 全勤养成玩家</td><td>核心</td><td>1,440</td><td>12%</td></tr><tr><td>4 低频轻度玩家</td><td>边缘</td><td>1,560</td><td>13%</td></tr><tr><td>5 夜猫挂机党</td><td>边缘</td><td>1,320</td><td>11%</td></tr><tr><td>6 小游戏休闲党</td><td>核心</td><td>1,920</td><td>16%</td></tr></tbody></table></div><p><strong>核对结果</strong>　核心 7,200（60%），边缘 4,800（40%）。生命周期和画像各自合计 12,000 个账号，分别占月活的 100%。同一个账号在两张表各出现一次，两表人数不能相加。</p></details>
+<h3>1.2 部署后，怎样持续提高准确度、改善体验？</h3>
+<p>取数工具上线后，业务会不断提出新的问题，数据表和统计口径也会更新。我们需要持续跟踪两件事。</p>
+<div class="grid g2"><div class="tile"><span class="label">对业务使用者</span><h4>结果到底能不能用？</h4><p>运营同学最关心数据是否准确。复杂需求可以拆开提，但如果拿到一张报表却无法判断数据是否可信，就很难据此采取行动。交付时应写清统计对象、时间、分母和核验结果，让使用者能快速判断这份数据适不适合当前决策。</p></div>
+<div class="tile"><span class="label">对 AI 取数开发团队</span><h4>出了错，该改哪里？优化后到底有没有变好？</h4><p>问题可能出在知识库、检索、SQL 生成、数据源或交付说明。反复调整 Prompt 未必有效。单量和满意度也无法直接证明准确度提高。研发需要保留执行证据，用同一批任务和独立标准检验修复效果。</p></div></div>
+</section>
+
+<section id="method">
+<h2 class="chapter-title"><span>2.</span> 评测流程与研究方法</h2><h3>2.1 现有取数工作流</h3>
+<p>目前的 AI 取数 Agent 工作流可以分成以下三个阶段。</p>
+<div class="stage"><div class="phase">理解需求</div><p>先确认业务要看什么指标、哪个时间段、哪些人群。遇到“各类人群”这样的说法，先问清楚用户指的是哪套分类。</p></div>
+<div class="stage"><div class="phase">查询数据</div><p>根据业务术语对照表找到标准名称。已有看板覆盖的指标，优先查找对应的看板 SQL，按本次需求调整查询范围。</p></div>
+<div class="stage"><div class="phase">交付与审核</div><p>每次返回取数结果时，一并提供生成这份结果的完整 SQL。团队可以在后台人工审核代码，核对统计口径。</p></div>
+<h3 id="events">2.2 对话记录与埋点</h3><p>目前以一次完整对话为一条记录。业务同学先提问、AI 追问、业务回复“A”、AI 交付月报，这几轮消息放在一起看，才能知道用户确认了什么。</p>
+<details class="preview"><summary>进一步定位问题 · 我们正在完善哪些埋点？</summary><p class="mini">我们正在完善从需求确认到结果交付的各环节埋点。结合完整对话和执行记录，研发可以追踪用户确认的口径在哪一步发生了变化。</p>
+<p>以一张业务工单为统计单位。月报需求与回复 A 的确认消息共用一个 <code>task_id</code>，每次独立运行分配一个 <code>trace_id</code>，用 <code>delivery_id</code> 标识用户收到的版本。修订请求通过 <code>previous_delivery_id</code> 指向首版。一次查询的自动重试只增加尝试次数。</p>
+<h4>2.2.1 各节点的采集时机与字段</h4>
+<p>由执行节点的服务端上报事件。耗时操作在开始与结束时分别上报，失败、超时和取消也要记录结束状态。每条事件携带唯一 <code>event_id</code>、事件时间、任务与运行 ID、节点 ID、父节点 ID 和尝试序号。模型、提示词、知识库、工具及策略版本关联到运行记录。</p>
+<div tabindex="0" class="tablebox"><table><caption>表 1A　各环节埋点与采集内容（持续完善中）</caption><thead><tr><th>节点与事件名</th><th>何时采集、记录什么</th><th>如何用于评测</th></tr></thead><tbody><tr><td>接收需求<br><code>request_received</code></td><td>群聊服务收到请求时记录脱敏消息引用、产品、会话、工单号、关联的上次交付 ID。</td><td>区分新任务和同一任务的修订。</td></tr><tr><td>解析口径<br><code>spec_created</code></td><td>每次解析或澄清后按指标记录时间窗、去重键、是否去小号、口径来源和待确认项。</td><td>核对用户明确提出的约束是否完整保留。</td></tr><tr><td>检索知识<br><code>retrieval_finished</code></td><td>检索服务返回时记录知识库版本、候选表和文档 ID、排序、实际选用项。</td><td>对照金标区分未召回与召回后未采用。</td></tr><tr><td>拆解与委派<br><code>task_delegated</code></td><td>PM 发出子任务时记录父节点、目标 Agent、子任务 ID、依赖和传入的口径版本。</td><td>检查分表是否继承了已确认的人群范围。</td></tr><tr><td>生成 SQL<br><code>sql_generated</code></td><td>每版生成后保存 SQL 指纹、受控引用、来源表、过滤条件、去重字段、关联键。</td><td>逐指标比对约定口径与查询逻辑。</td></tr><tr><td>执行查询<br><code>query_finished</code></td><td>查询引擎回调时记录作业 ID、成功或失败、错误码、分区完整性、数据水位、行数、扫描量。</td><td>区分数据缺失、查询异常和空结果。</td></tr><tr><td>校验结果<br><code>check_finished</code></td><td>每条规则运行后记录规则版本、预期值、实际值、通过或失败、是否拦截及原因。</td><td>区分校验缺失、漏检和告警后放行。</td></tr><tr><td>交付文件<br><code>delivery_finished</code></td><td>消息服务确认后记录交付版本、文件类型、大小、行数、表头、实际统计窗口及送达状态。</td><td>检查文件约束，计算首次交付耗时。</td></tr><tr><td>接收反馈<br><code>feedback_received</code></td><td>收到后续消息时关联交付 ID，记录确认、纠错、需求补充或待核实，保留复核人和更改项。</td><td>区分有效纠错与追加需求，沉默单列为未知。</td></tr></tbody></table></div>
+<h4>2.2.2 如何追踪用户回复的一个“A”</h4>
+<p>业务只需回复一个字母。研发需要知道它指向哪次提问、当时的选项内容和被确认的规则。以下用模拟记录展示如何追踪这次确认。</p>
+<pre><code>{
+  "task_id": "demo-july",
+  "event": "spec_confirmed",
+  "question_id": "profile-choice-1",
+  "answer": "A",
+  "profile_version": "demo-v1",
+  "snapshot_date": "2026-07-31",
+  "population": "july_active_accounts",
+  "unit": "account",
+  "denominator": "july_mau"
+}</code></pre>
+<p>如果用户选 B，记录补充说明并生成新版口径。旧选项不能继续触发查询。将确认事件与委派参数、实际使用的快照、报表注释逐一比较，就能发现信息在哪一步丢失。</p>
+<h4>2.2.3 如何汇总与抽检</h4>
+<div class="stage"><div class="phase">埋点完整率</div><p>按实际执行分支确定应上报的节点。完整记录所有必需节点的运行数除以应采集运行数。以调度记录为分母来源，按事件 ID 去重，缺失记录单独排查。</p></div>
+<div class="stage"><div class="phase">首版抽检通过率</div><p>随机分层抽检首版交付，按工单去重。分子为人工确认通过的工单数，分母为抽检中可判定的工单数。同时报告未知占比，分层抽样比例不同时按总体结构加权。</p></div>
+<div class="stage"><div class="phase">纠错返工率</div><p>以交付后 7 天为示例观察窗。观察期已满且经复核因系统错误重出的工单数，除以观察期已满的首交工单数。需求追加和原因未明分别统计。</p></div>
+<div class="stage"><div class="phase">耗时与成本</div><p>按任务类型统计首次请求到首次交付的 P50、P95，修订响应时长单列。并行节点按时间线计算总耗时，按实际调用累加 Token 和扫描量。</p></div>
+<p class="note">普通分析日志只保留脱敏标识、结构化口径和汇总值。原始消息、SQL 与导出文件按权限隔离，设置保留期限并记录访问。无需把 openid 清单写入评测日志。</p>
+<h4>2.2.4 交付后如何收集有效反馈</h4><p>在文档旁提供“可以使用”“口径有误”“数字异常”“补充需求”四个选项。选择有误时允许直接指出表页和指标，自动关联交付版本，无需用户重新描述整张工单。研发复核后记录问题是否成立、修复版本和回访结果。没有反馈的任务也进入随机抽检。</p></details>
+<h3>2.3 日常优化流程</h3>
+<ol class="practice"><li>回看对话</li><li>归类错例</li><li>补充业务知识</li><li>重跑旧题</li><li>人工审核 SQL</li></ol>
+<div class="figure-caption">图 1　从业务对话中发现问题，再用原来的问题检验改动。</div>
+<h3>2.4 评测实施流程</h3>
+<div class="workflow">
+<article class="step"><h4>2.4.1　回看一次完整对话</h4><p>我们把用户和 AI 的一次完整对话作为一条样本，人工从头读到尾，找出双方从哪一步开始理解不一致。比如用户已经确认按七类画像统计，AI 最后却只给了新进、回流、留存三类人数。只看最后的数字，很容易漏掉这个问题。</p></article>
+<article class="step"><h4>2.4.2　把问题归类，先解决出现最多的</h4><p>把发现的问题收集成错例（Bad Case），按类型整理。例如，业务简称没认出来、选错指标、漏了用户要求的分组。统计每类错例的数量，按数量从多到少排，先处理最常见的一类。</p></article>
+<article class="step"><h4>2.4.3　用看板 SQL 和业务术语对照表教 AI 取数</h4><p>现有看板已经定义了很多常用指标。我们把生成看板的任务 SQL 作为模型学习业务口径的主要参考。遇到看板已有的问题，先找到对应的 SQL，核对用哪张表、筛选哪些数据、按什么字段去重，再根据用户的要求调整日期和分组。</p>
+<p>业务同学提问时经常用简称或口语。我们把这些说法和系统里的标准名称整理成一张“业务黑话翻译表”，收进知识库。下面用 7 月月报举例。</p>
+<div class="tablebox" tabindex="0"><table><caption>业务术语对照表示例</caption><thead><tr><th>业务说法</th><th>对应名称</th><th>取数时怎么处理</th></tr></thead><tbody>
+<tr><td>月活</td><td>月活跃账号数（MAU）</td><td>查找月活看板 SQL，沿用其登录和账号去重口径。</td></tr>
+<tr><td>新回留</td><td>新进、回流、留存</td><td>查找生命周期分组规则，分别统计三类用户。</td></tr>
+<tr><td>各类人群</td><td>可能指玩家画像，也可能指生命周期</td><td>请用户确认。用户选择七类画像后，再调用对应的分类规则。</td></tr>
+</tbody></table></div></article>
+<article class="step"><h4>2.4.4　把以前答错的问题再交给 AI</h4><p>更新知识库后，我们在内部把旧问题按原来的问法重新提交，比较修改前后的回答和 SQL。以月报为例，重新问“各类人群”时，先看 AI 有没有追问，再看回复 A 后是否给齐七类画像的人数和占比。</p><p>把这一批重跑的错例放在一起，看看哪些已经答对、哪些仍然出错。这个结果能说明旧问题修好了多少，线上整体准确率还需要另外抽检。</p></article>
+<article class="step"><h4>2.4.5　交付完整 SQL，后台人工审核</h4><p>每次取数都同时交付数据和生成这些数据的完整 SQL。后台审核时，人工对照用户确认的需求与看板代码，检查数据表、时间范围、筛选条件、去重字段和占比分母。</p><p>例如，七类画像占比加起来正好是 100%，也可能用了上个月的画像。查看 SQL 实际读取的月份，才能核实这一点。审核发现的新问题会加入错例库，供下一轮优化使用。</p></article></div>
+<div class="note">第 4 节介绍目前采用的三项检查。第 3 节和第 5 节介绍可进一步采用的评测指标和归因方法。第 6 节用模拟数据说明方法。</div></section>
+<section id="quality">
+<h2 class="chapter-title"><span>3.</span> 评测指标与错误分类</h2><p>业务侧看首版能否直接使用，研发侧看哪类失败最常出现、哪一步本应拦截。两者通过同一个任务 ID 关联，每张工单只计一次任务结果，允许记录多条错误。</p><h3>3.1 指标体系的层级</h3>
+<div class="grid g3">
+<div class="tile"><span class="label">结果层 · Outcome</span><h4>有没有交付正确结果</h4><p>口径正确、数值正确、完整交付、证据可复现。以任务为单位，关注首版与最终版。</p></div>
+<div class="tile"><span class="label">过程层 · Process</span><h4>哪一步做对或做错</h4><p>意图、知识检索、参数、SQL、执行、自检、交付。用于定位失败节点，而非只给总分。</p></div>
+<div class="tile"><span class="label">产品层 · Product</span><h4>用户是否真正受益</h4><p>自动化覆盖、返工负担、交付时效、人工接管及满意度；结合成本、安全衡量实际价值。</p></div>
+</div>
+<h3>3.2 质量与效率指标定义</h3>
+<div tabindex="0" class="tablebox"><table><caption>表 2　质量、效率指标定义与业务含义</caption><thead><tr><th>指标</th><th>建议计算方式</th><th>为什么需要</th></tr></thead><tbody>
+<tr><td>首版任务通过率</td><td>首版通过全部适用关键检查的任务 / 有资格获得首版交付的任务总数</td><td>直接反映首次输出是否能用；必要澄清不算失败，超时或不能交付须单列。</td></tr>
+<tr><td>独立核验成功率</td><td>经独立参考结果确认正确且完整的任务 / 已完成核验的任务</td><td>回答“取数正确吗”；同时报告核验覆盖率与未知，不把未核验样本当正确。</td></tr>
+<tr><td>口径一致率</td><td>统计主体、时间窗、筛选条件等均符合已确认定义的任务 / 可判定口径的任务</td><td>SQL 跑通也可能业务含义错误。</td></tr>
+<tr><td>错误断言率</td><td>声称完成或给出确定数值、但证据不支持的任务 / 有交付结论的任务</td><td>捕捉高风险“看似成功”，证据缺失但明确说明未知的情况另计。</td></tr>
+<tr><td>直接交付率</td><td>无需人工修正而直接交付的任务 / 全部进入工作流的任务</td><td>反映自动化覆盖，不能替代正确率。</td></tr>
+<tr><td>返工与用户负担</td><td>每任务人工修改次数、用户纠正轮次与重复说明轮次</td><td>区分正常补充遗漏条件、主动探索和因机器人错误造成的重复劳动。</td></tr>
+<tr><td>交付与资源效率</td><td>端到端用时 p50/p95、人工分钟、Token/调用成本、扫描量</td><td>质量提升不应以不可接受的资源消耗为代价。</td></tr>
+</tbody></table></div>
+<div class="formula"><b>任务级通过规则（建议）</b>所有适用的关键项均 Pass → Pass；任一关键项 Fail → Fail；无 Fail 但存在必要证据缺失 → Unknown。<br>无法判定的样本保留在报告中，按已知通过 / 全体和（已知通过 + 未知）/ 全体报告成功率上下界。</div>
+<h4>月报任务的验收清单</h4>
+<div class="stage"><div class="phase">业务核对</div><p>收入单位、月活去重方式、同比和环比基期、画像日期是否可见？用户是否需要再开一次工单才能理解报表？单独记录解释轮次和查证耗时。</p></div>
+<div class="stage"><div class="phase">研发核验</div><p>先用独立参考查询复核各期总量，再逐账号核对分组。单独统计漏分、重复分组和错分。即使七类人数之和等于月活，错分也可能存在。</p></div><h3>3.3 失败模式分类</h3>
+<div tabindex="0" class="tablebox"><table><caption>表 3　可观察的失败类型及严重性</caption><thead><tr><th>可观察的失败类型</th><th>典型案例</th><th>业务严重性（建议）</th></tr></thead><tbody>
+<tr><td>需求 / 口径不匹配</td><td>混淆账号、角色、设备；收入与消费含义错；未确认时间窗。</td><td>高：可能导致经营判断错误</td></tr>
+<tr><td>覆盖不完整</td><td>漏区服、漏分区、漏活动枚举或用户分层。</td><td>高：可能系统性低估结果</td></tr>
+<tr><td>数值 / 聚合错误</td><td>重复 Join、未按约定去重、错误单位换算。</td><td>高：直接产生错误数字</td></tr>
+<tr><td>执行异常</td><td>查询超时、权限不足、数据未就绪、空结果处理错误。</td><td>按影响分级；如实说明并转人工，不一定构成质量失败</td></tr>
+<tr><td>交付不完整</td><td>缺 SQL、缺口径、表头与筛选条件不一致。</td><td>中至高：无法复现和复核</td></tr>
+<tr><td>不可信断言 / 越权</td><td>未执行却声称完成；使用未授权数据、越过系统权限。</td><td>严重：单独作为安全护栏</td></tr>
+</tbody></table></div>
+</section>
+<section id="grader">
+<h2 class="chapter-title"><span>4.</span> 取数结果的三项检查</h2>
+<p>我们从任务执行、数据口径和人工审核三个方面检查取数结果。以第 1 节的 7 月月报为例，用户回复「A」后，七类玩家画像就成了交付要求的一部分。</p>
+<div class="tablebox" tabindex="0"><table><caption>表 4　7 月月报的三项检查（模拟示例）</caption>
+<thead><tr><th>检查项</th><th>怎么检查</th><th>月报示例</th></tr></thead><tbody>
+<tr><td><strong>经分团队自检是否通过？</strong></td><td>经分团队（AI 取数机器人研发团队）检查取数任务是否执行成功，结果文件能否正常生成。</td><td>确认 7 月收入、活跃和人群统计任务均已完成，月报已生成。</td></tr>
+<tr><td><strong>数据口径是否与金标数据集一致？</strong></td><td>对照金标数据集的指标定义，参考对应看板的任务 SQL，核对统计范围、筛选条件和去重字段。</td><td>月活按账号去重。同一个账号在 7 月登录多个角色，仍只计 1 人。</td></tr>
+<tr><td><strong>人工审核是否通过？</strong></td><td>审核人员在后台对照原始对话和用户确认的要求，逐项复核完整 SQL 与交付结果。</td><td>核对收入和活跃的同比、环比，并检查月报是否同时列出新进、回流、留存占比，以及七类画像的人数和占比。</td></tr>
+</tbody></table></div>
+<p>如果月报只给了新进、回流、留存三类占比，即使任务执行成功、月活口径也正确，人工审核仍应指出漏掉了用户确认的七类画像。交付时，我们把完整 SQL 和数据一起发给业务同学，方便后续核查。</p>
+</section>
+<section id="diagnosis">
+<h2 class="chapter-title"><span>5.</span> 根因分析</h2><p class="intro">一次 Agent 任务的表现，取决于多个因素共同作用。我们可以把它看成一个函数，而不是把所有失败都归咎于基础模型。</p>
+<div class="formula"><b>任务表现 = f(基础模型，Scaffold，业务知识，工具，环境，预算，安全策略)</b>这是概念化的系统表示，不是各组件效果可以直接相乘或相加的数学公式；组件间可能产生交互作用。</div>
+<div tabindex="0" class="tablebox"><table><caption>表 5　系统因素、归因实验与优化策略</caption><thead><tr><th>候选因素</th><th>怎样验证</th><th>对应优化</th></tr></thead><tbody>
+<tr><td>基础模型</td><td>固定需求、证据、工具和流程，换模型或重跑多次，检查是否存在理解/生成差异。</td><td>模型选择、任务路由、示例或提示词。</td></tr>
+<tr><td>Agent Scaffold</td><td>检查是否遗漏澄清、工具调用、校验与人工接管；固定模型并替换单一编排策略。</td><td>分阶段工作流、必要校验、失败恢复。</td></tr>
+<tr><td>业务知识 / 检索</td><td>检查权威口径是否存在、是否被召回、是否过期；注入确认后的正确口径再运行。</td><td>完善指标定义、表结构、枚举、同义词、版本与检索过滤。</td></tr>
+<tr><td>查询工具</td><td>核对工具请求参数、返回值及数据库状态，使用独立查询复算。</td><td>工具 schema、参数校验、错误返回、超时重试。</td></tr>
+<tr><td>数据环境</td><td>固定快照、分区、权限和版本；比较实际与期望数据可用性。</td><td>数据就绪检查、表迁移更新、对账机制。</td></tr>
+<tr><td>预算与延迟</td><td>记录每步耗时、Token、工具调用和扫描量，检查任务是否因预算被截断。</td><td>按复杂度分配预算、限额、缓存和转人工。</td></tr>
+<tr><td>安全策略</td><td>区分合理拒绝、过度拒绝和违规访问；用授权/未授权成对任务做测试。</td><td>最小权限、只读、脱敏、独立权限门与安全回归。</td></tr>
+</tbody></table></div>
+<h4>复盘示例 · 总数正确，画像月份却错了</h4><p>假设报表用了 6 月画像，但月活仍为 12,000。先提醒使用者暂停引用画像分布，注明收入、活跃等哪些部分已独立核验。修订后附更正范围和新旧版本差异。</p><p>研发依次检查确认事件、子任务参数、实际读取的分区和文档日期。若委派参数为 7 月、查询却读到 6 月，固定其余条件，仅更换画像分区重跑。用独立样本核对变化，并加入“上月与本月画像不同”的回归任务。若查询正确而文档日期错误，改交付模板并复测。</p><h3>5.1 归因证据层级</h3>
+<div class="grid g3"><div class="tile"><span class="label">现象</span><h4>输出不对</h4><p>最终数字不符合业务口径。这说明任务失败，但并没有说明失败来源。</p></div><div class="tile"><span class="label">过程</span><h4>找到首个失效节点</h4><p>从 Trace 发现检索未命中、参数冲突或聚合逻辑错误，形成可复现假设。</p></div><div class="tile"><span class="label">验证</span><h4>控制变量排除假设</h4><p>注入正确中间结果或更改单一组件，重复运行并比较是否恢复；必要时做组合实验。</p></div></div>
+<div class="quote">看到错在哪里，不等于知道为什么会错。只有在控制条件后可重复观察到差异，才有较强的归因证据。</div>
+<h3>5.2 优化优先级确定</h3>
+<p>先按问题的业务影响、真实发生频率、可识别性和修复成本做决策。权限越界、错误经营数据等高严重性问题，不因出现少而被简单降级。频率估计来自随机或加权样本；例示的难题分布仅用于挖掘风险。</p>
+</section>
+
+<section id="case">
+<h2 class="chapter-title"><span>6.</span> 案例研究</h2><span class="badge demo">模拟案例 · 基于原项目资料中的账号/角色口径问题构造</span>
+<p>第 1 节演示了如何澄清人群分类。本节用另一个模拟任务验证统计主体。业务同学可以用五条记录手工核对结果，研发可以把同一份小样本加入每次发布前的自动测试。</p><h3>6.1 案例背景与初始轨迹</h3>
+<div class="quote">“帮我看看昨天参与这个活动的玩家有多少？”</div>
+<p>业务说的“玩家”有可能指角色，也可能指账号。假设在澄清后用户明确要求按账号去重，机器人却按角色统计。</p>
+<div class="trace-box"><h4>原始 Trace（简化模拟）</h4><div class="trace">
+<div class="trace-item"><b>用户确认</b><span>活动 A；昨天；按账号去重。</span></div>
+<div class="trace-item"><b>知识检索</b><span>找到了活动日志表和角色 ID 字段，但未返回账号去重规则。</span></div>
+<div class="trace-item error"><b>SQL 生成</b><span>SELECT COUNT(DISTINCT role_id) …</span></div>
+<div class="trace-item"><b>查询执行</b><span>执行成功，返回 4。</span></div>
+<div class="trace-item error"><b>结果交付</b><span>“参与活动的玩家共 4 人。”没有标明按角色计算。</span></div></div></div>
+<div class="figure-caption">图 2　典型口径错误的运行轨迹（模拟）</div><div class="grid g2">
+<div class="tile"><h4>模拟活动日志（5 条有效事件）</h4><div tabindex="0" class="tablebox"><table style="min-width:0"><caption>表 6　账号与角色示例：模拟活动日志</caption><thead><tr><th>事件</th><th>账号</th><th>角色</th></tr></thead><tbody><tr><td>1</td><td>A</td><td>R1</td></tr><tr><td>2</td><td>A</td><td>R1</td></tr><tr><td>3</td><td>A</td><td>R2</td></tr><tr><td>4</td><td>B</td><td>R3</td></tr><tr><td>5</td><td>C</td><td>R4</td></tr></tbody></table></div></div>
+<div class="tile"><h4>三种统计方式，三个完全不同的答案</h4><div class="barrow"><span>事件条数</span><div class="bartrack"><div class="bar blue" style="width:100%"></div></div><b>5</b></div><div class="barrow"><span>去重角色</span><div class="bartrack"><div class="bar" style="width:80%"></div></div><b>4</b></div><div class="barrow"><span>去重账号</span><div class="bartrack"><div class="bar green" style="width:60%"></div></div><b>3</b></div><p>三种 SQL 都可能合法，执行都可能成功。但对于已确认的账号口径，只有 3 是正确结果。</p></div>
+</div>
+<div class="figure-caption">图 3　事件数、去重角色数与去重账号数的差异（模拟数据）</div><h3>6.2 评测、归因与优化流程</h3>
+<div tabindex="0" class="tablebox"><table><caption>表 7　案例评测与优化过程</caption><thead><tr><th>步骤</th><th>本案例的操作</th><th>验收或产出</th></tr></thead><tbody>
+<tr><td>发现</td><td>对齐需求确认、SQL 和表头，发现账号与角色冲突。</td><td>标记“统计主体不匹配”，保留原始 Trace。</td></tr>
+<tr><td>金标</td><td>固定模拟日志，独立按账号去重，得到 3；记录活动及时间范围。</td><td>参考结果 3；若未确认账号/角色，预期需要澄清。</td></tr>
+<tr><td>三项检查</td><td>任务自检通过。对照金标发现 SQL 按角色去重，人工复核确认用户要的是账号数。</td><td>口径不一致，人工审核未通过。应按账号重新统计。</td></tr>
+<tr><td>归因</td><td>检索缺失是候选原因；注入正确口径并重放，观察 SQL 生成是否恢复。</td><td>若恢复，支持知识供给不足的假设；若仍错，继续查规划/生成逻辑。</td></tr>
+<tr><td>优化</td><td>增加账号与角色定义及有效日期、示例 SQL、Join 映射；增加执行前粒度校验。</td><td>对应变更有版本记录；每个改动可单独对照。</td></tr>
+<tr><td>验证</td><td>复跑同一案例及账号/角色分别指定、歧义、同账号多区服等边界。</td><td>原错例通过，原本正确的角色场景不退化；未知映射不硬猜。</td></tr>
+<tr><td>上线</td><td>随机抽检相关工单、追踪口径相关返工，监控是否引入过度追问。</td><td>持续质量与自动化覆盖、资源成本共同评估。</td></tr>
+</tbody></table></div>
+<div class="compare">
+<div class="tile"><h4>优化前（示例）</h4><p>“参与玩家共 4 人。”</p><p class="mini">数值可执行，却基于错误统计主体，且缺少解释。</p></div>
+<div class="tile"><h4>优化后期望交付（示例）</h4><p>“活动 A 昨日共 3 个去重参与账号，统计范围为已确认活动日志。查询 SQL 和口径随明细附上。”</p><p class="mini">若账号映射缺失，应说明无法可靠核验并转人工。</p></div>
+</div>
+<h3>6.3 方法适用的其他业务场景</h3>
+<div class="grid g3"><div class="tile"><h4>收入 vs 消费</h4><p>明确“收入”“代币消费”“渠道分成”的不同定义及换算；查数值一致之前先确认指标业务含义。</p></div><div class="tile"><h4>新进 / 回流 / 留存</h4><p>确认周期、去小号口径、生命周期定义；检验分层是否互斥，以及是否存在未分类人群。</p></div><div class="tile"><h4>版本效果比较</h4><p>确认版本前后窗口、是否含停服、参与组定义；如果没有可识别的对照，不能把差异直接写成因果增量。</p></div></div>
+</section>
+
+<section id="implementation">
+<h2 class="chapter-title"><span>7.</span> 实施与讨论</h2><h3>7.1 现有实践与拟议能力</h3>
+<div class="grid g2">
+<div class="tile"><h4>当前做法</h4><ul class="checklist"><li>逐条回看完整对话，按错例数量确定优化顺序。</li><li>持续完善各环节埋点，将用户确认的口径与实际执行记录关联起来。</li><li>以看板 SQL 为口径参考，维护业务术语对照表。</li><li>内部重跑历史错例，比较改动前后的表现。</li><li>交付数据和完整 SQL，支持后台人工审核。</li></ul></div>
+<div class="tile"><span class="badge plan">后续可选方案</span><h4>系统化 AI Evals</h4><ul class="checklist"><li>控制变量根因实验与版本对照。</li></ul></div>
+</div>
+<h4>业务同学如何参与版本选择？</h4>
+<p>日常使用机器人的运营同学较少，难以通过随机分流得到稳定的结果。我们把新旧两个版本都提供给运营同学，由他们自行选择使用哪个版本。</p>
+<p>我们用双重差分（DID）做简单对比。分别计算选择新版和继续使用旧版的两组用户在新版推出前后同一指标的变化，再用新版组的变化减去旧版组的变化。</p>
+<p class="mini">用户自主选择版本，两组的任务难度和使用习惯可能不同。样本量也较小，因此我们只把差异作为判断改进方向的参考。</p>
+<h3>7.2 评测数据结构</h3>
+<div tabindex="0" class="tablebox"><table><caption>表 8　任务级评测数据记录结构</caption><thead><tr><th>字段组</th><th>记录内容</th></tr></thead><tbody>
+<tr><td>任务与目标</td><td>匿名 task_id、产品线、场景、复杂度、原始问题、确认后的口径、适用指标。</td></tr>
+<tr><td>参考标准</td><td>口径版本、授权快照、参考查询或独立结果、允许误差、必要交付物、风险类别。</td></tr>
+<tr><td>运行证据</td><td>模型/Prompt/知识库/工具版本、关键节点输入输出、SQL、查询状态、结果、自检与用户纠正。</td></tr>
+<tr><td>评测与人工复核</td><td>各维度 Pass/Fail/Unknown、证据、首个失败节点、失败类别、人工判定、争议处理。</td></tr>
+<tr><td>优化与复测</td><td>候选根因、证据级别、修复策略、改前/改后结果、复现条件、耗时和资源开销。</td></tr>
+</tbody></table></div>
+<h4>将一次纠错转化成两份可复用的记录</h4><p><strong>给业务的更正说明</strong>　写明受影响的表页、原口径、修订口径、可继续使用的部分和替代文件。若尚未查明原因，先说明哪些数字需要暂停引用。</p><p><strong>给研发的回归用例</strong>　保留脱敏输入、历史版本、首个偏离节点、预期输出和复现步骤。修复后记录旧错例、新样本及原本通过的任务各自发生了什么变化。</p>
+</section>
+</main></div>
+<script>
+(function(){
+if('IntersectionObserver' in window){let current;const links=[...document.querySelectorAll('.toc a')];const observer=new IntersectionObserver(entries=>{for(const e of entries){if(e.isIntersecting){current=e.target.id;links.forEach(a=>{const active=a.hash==='#'+current;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')});}}},{rootMargin:'-15% 0px -72% 0px'});document.querySelectorAll('main section').forEach(s=>observer.observe(s));}
+})();
+</script>
+<div id="folio"><a href="./">← 作品集</a><a href="analysis.html">业务分析 →</a></div></body></html>
