@@ -16,35 +16,51 @@ function resize(){
  if(!img.naturalWidth)return;
  let d=Math.min(2,devicePixelRatio,2050/c.clientWidth);
  W=c.width=Math.round(c.clientWidth*d);H=c.height=Math.round(c.clientHeight*d);
- let scale=Math.max(W/img.width,H/img.height)*1.045;
+ let scale=Math.max(W/img.width,H/img.height)*1.065;
  w=img.width*scale;h=img.height*scale;x=(W-w)/2;y=(H-h)/2;
- still.width=W+64;still.height=H+64;g.drawImage(img,x+32,y+32,w,h);paint()
+ still.width=W+64;still.height=H+64;g.drawImage(img,x+32,y+32,w,h);prepareCabin();paint()
+}
+const cabin=document.createElement('canvas'),layer=cabin.getContext('2d');
+function prepareCabin(){
+ // Keep the complete raft rigid. Feather the surrounding sky and water at the edges.
+ cabin.width=Math.ceil(.4*w);cabin.height=Math.ceil(.58*h);
+ layer.drawImage(img,-.30*w,-.19*h,w,h);
+ layer.globalCompositeOperation='destination-in';
+ for(const [dx,dy,l,r] of [[cabin.width,0,.16,.84],[0,cabin.height,.15,.85]]){
+  const mask=layer.createLinearGradient(0,0,dx,dy);
+  for(const [pos,alpha] of [[0,0],[l,1],[r,1],[1,0]])mask.addColorStop(pos,'rgba(0,0,0,'+alpha+')');
+  layer.fillStyle=mask;layer.fillRect(0,0,cabin.width,cabin.height)
+ }
 }
 function paint(){
+ const s=Math.sin,a=Math.min(1.6,h/800);
  ctx.drawImage(still,-32,-32);
  if(!run)return;
- const s=Math.sin,a=Math.min(1.6,h/800);
- let sky=Math.max(0,Math.floor(y+.315*h));
- if(sky){for(let j=0;j<sky;j+=4){
- let dx=11*a*s(.15*t)*(1-j/sky)**2;
- ctx.drawImage(still,32+dx,j+32,W,4,0,j,W,4)
- }}
- let start=Math.max(0,Math.floor(y+h*.585)),base=y+.668*h,step=Math.max(1,Math.round(h/670));
- for(let j=start;j<H;j+=step){
- let z=(j-start)/h,depth=Math.min(1,z*3.2),p=55*Math.log(1+z*5);
- let dx=a*depth*(5*s(p-t*1.45)+3*s(p*2.4+t*1.6)+2*s(p*5-t*1.9)),dy=a*depth*(2.8*s(p*.72-t*1.1)+1.2*s(p*1.6+t));
- let n=Math.max(0,Math.min(1,(j-base)/(.026*h)));
- function strip(l,r,m){if(r>l)ctx.drawImage(still,32+l+dx*m,j+32+dy*m,r-l,step,l,j,r-l,step)}
- if(n===1)strip(0,W,1);else{
- let L=Math.max(0,Math.floor(W/2-w*.127)),R=W-L;
- strip(0,L,1);strip(L,R,n);strip(R,W,1)}
+ const sky=Math.max(0,Math.floor(y+.33*h));
+ for(let j=0;j<sky;j+=4){
+  const dx=13*a*s(.21*t)*(1-j/sky)**2;
+  ctx.drawImage(still,32+dx,j+32,W,4,0,j,W,4)
  }
+ // Long swells and shorter crossing waves move at different speeds.
+ const swell=s(t*1.54),bob=h*(.016*swell+.003*s(2.98*t+.4)),roll=.023*s(1.54*t+.95)+.005*s(2.8*t);
+ const horizon=y+.584*h,base=y+.66*h,step=Math.max(1,Math.round(h/780));
+ for(let j=Math.max(0,Math.floor(horizon));j<H;j+=step){
+  const z=Math.max(0,(j-horizon)/h),d=Math.min(1,z*6),p=15*Math.log(1+z*8);
+  const dx=a*d*(10*s(p-1.9*t)+5*s(2.8*p+2.4*t)+2*s(8*p-3*t));
+  const dy=a*d*(6*s(p-1.9*t+.5)+2*s(p*2.4+2.3*t)+.8*s(6*p-3*t));
+  ctx.drawImage(still,32+dx,j+32+dy,W,step,0,j,W,step);
+ }
+ ctx.save();
+ ctx.translate(W/2+.004*h*s(1.54*t-.7),base+bob);
+ ctx.rotate(roll);
+ ctx.drawImage(cabin,-.2*w,-.47*h);
+ ctx.restore();
  taps=taps.filter(q=>t-q.t<1.8);
  for(const q of taps){let k=(t-q.t)/1.8;for(let i=0;i<3;i++){let r=(k-.09*i)*h*.19;if(r<=0)continue;ctx.beginPath();ctx.ellipse(q.x,q.y,r,r*.26,0,0,Math.PI*2);ctx.strokeStyle='rgba(223,255,255,'+.65*(1-k)**2+')';ctx.lineWidth=1.6*a;ctx.stroke()}}
 }
-function loop(now){if(now-last>=32){t+=Math.min(.08,(now-last)/1000);last=now;paint()}frame=requestAnimationFrame(loop)}
+function loop(now){if(now-last>=32){t+=Math.min(.2,(now-last)/1000);last=now;paint()}frame=requestAnimationFrame(loop)}
 function sync(){cancelAnimationFrame(frame);b.title=b.ariaLabel=run?'暂停海浪':'播放海浪';b.textContent=run?'Ⅱ':'▶';if(run&&!document.hidden)frame=requestAnimationFrame(loop)}
-b.onclick=()=>{run=!run;sync()};document.addEventListener('visibilitychange',sync);
+b.onclick=()=>{run=!run;last=0;sync()};document.addEventListener('visibilitychange',sync);
 c.onpointerdown=e=>{let r=c.getBoundingClientRect(),px=(e.clientX-r.left)*W/r.width,py=(e.clientY-r.top)*H/r.height;if(run&&py>y+h*(Math.abs(px-W/2)<.13*w ? .67 : .59)){taps.push({x:px,y:py,t});taps=taps.slice(-4)}};
 img.onload=()=>{resize();sync()};img.src='sea.webp';addEventListener('resize',resize);
 </script></body></html>
